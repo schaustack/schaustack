@@ -2,7 +2,7 @@
 
 Shared rules for markdown guides and prose.
 They apply to markdown only, not to TypeScript or Rust source.
-Commit messages follow [commit.md](commit.md),
+Commit messages follow [commit-message.md](commit-message.md),
 which overrides the wrapping rules here so each paragraph stays on one line.
 
 ## Lines

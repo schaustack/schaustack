@@ -11,7 +11,7 @@ These limits protect work the user may not have committed yet,
 and they hold even when a task seems to require a commit.
 Violating them can destroy unrecoverable state that no later command can rebuild.
 
-1. Never commit, amend, rebase, merge, push, tag, or rewrite history.
+1. Never commit, amend, rebase, push, tag, or rewrite history; never run a bare merge.
 2. Never change git config, hooks, remotes, or branch protection.
 3. Never discard user work, including staged and unstaged changes.
 4. Never create branches or worktrees unless the user asks.
@@ -28,6 +28,16 @@ Staging is a scratch pad, not a commitment.
 When unsure, inspect first and ask instead of resetting anything.
 Any index change must be reversible by the user in one command,
 so keep staging narrow and explain it before running it.
+
+## Merge and Squash
+
+A user-requested merge follows [merge.md](merge.md);
+a squash follows [squash.md](squash.md).
+Both stop before the commit, and the allowed forms are
+`git merge --no-commit`, `git merge --squash`, and `git cherry-pick --no-commit`.
+Read [conflict.md](conflict.md) when conflicts appear.
+They still change the working tree and index, so require a clean tree and a known way back.
+The agent never runs a bare `git merge`, `git rebase`, or `git reset`.
 
 ## Handoff
 
