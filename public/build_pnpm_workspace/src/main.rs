@@ -1,3 +1,4 @@
+mod cache;
 mod plan;
 mod pnpm;
 mod scheduler;
@@ -30,6 +31,10 @@ struct Args {
     /// Package script that builds a single package.
     #[arg(long, default_value = "build:self", value_name = "NAME")]
     script: String,
+
+    /// Build every selected package even when its cached checksum matches.
+    #[arg(long)]
+    force: bool,
 }
 
 fn main() -> ExitCode {
@@ -51,5 +56,5 @@ fn run() -> Result<(), Box<dyn Error>> {
         println!("{}", "nothing to build".yellow());
         return Ok(());
     }
-    scheduler::run(&workspace, plan, &args.script)
+    scheduler::run(&workspace, plan, &args.script, args.force)
 }

@@ -5,25 +5,38 @@ use std::process::Output;
 
 use terminal_decorate::Decorate;
 
+use crate::cache;
 use crate::plan::Plan;
 use crate::pnpm;
 use crate::workspace::{Package, Workspace};
 
 enum Completion {
-    Success(usize),
+    Built(usize),
+    Cached(usize),
     Failure(usize, Output),
     SpawnFailure(usize, io::Error),
 }
 
-pub fn run(workspace: &Workspace, plan: Plan, script: &str) -> Result<(), Box<dyn Error>> {
-    smol::block_on(run_async(workspace, plan, script))
+pub fn run(
+    workspace: &Workspace,
+    plan: Plan,
+    script: &str,
+    force: bool,
+) -> Result<(), Box<dyn Error>> {
+    smol::block_on(run_async(workspace, plan, script, force))
 }
 
-async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<(), Box<dyn Error>> {
+async fn run_async(
+    workspace: &Workspace,
+    plan: Plan,
+    script: &str,
+    force: bool,
+) -> Result<(), Box<dyn Error>> {
     let total = plan.buildable.len();
     let (sender, receiver) = async_channel::unbounded();
     let mut indegree = plan.deps.iter().map(Vec::len).collect::<Vec<_>>();
     let mut blocked = vec![false; workspace.packages.len()];
+    let mut dirty = vec![false; workspace.packages.len()];
     let mut ready = plan
         .buildable
         .iter()
@@ -32,11 +45,12 @@ async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<()
         .collect::<VecDeque<_>>();
     let mut finished = 0usize;
     let mut skipped = 0usize;
-    let mut successes = 0usize;
+    let mut built = 0usize;
+    let mut cached = 0usize;
     let mut failures = Vec::new();
 
     for index in ready.drain(..) {
-        spawn(workspace, index, script, sender.clone());
+        spawn(workspace, index, script, force, sender.clone());
     }
 
     while finished + skipped < total {
@@ -45,9 +59,9 @@ async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<()
             .await
             .map_err(|error| io::Error::other(error.to_string()))?;
         match completion {
-            Completion::Success(index) => {
+            Completion::Built(index) => {
                 finished += 1;
-                successes += 1;
+                built += 1;
                 println!(
                     "{} {}",
                     "built".green().bold(),
@@ -57,9 +71,35 @@ async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<()
                     if blocked[dependent] {
                         continue;
                     }
+                    dirty[dependent] = true;
                     indegree[dependent] -= 1;
                     if indegree[dependent] == 0 {
-                        spawn(workspace, dependent, script, sender.clone());
+                        spawn(
+                            workspace,
+                            dependent,
+                            script,
+                            force || dirty[dependent],
+                            sender.clone(),
+                        );
+                    }
+                }
+            }
+            Completion::Cached(index) => {
+                finished += 1;
+                cached += 1;
+                for &dependent in &plan.dependents[index] {
+                    if blocked[dependent] {
+                        continue;
+                    }
+                    indegree[dependent] -= 1;
+                    if indegree[dependent] == 0 {
+                        spawn(
+                            workspace,
+                            dependent,
+                            script,
+                            force || dirty[dependent],
+                            sender.clone(),
+                        );
                     }
                 }
             }
@@ -92,7 +132,7 @@ async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<()
         println!(
             "{} {}",
             "finished".green().bold(),
-            format!("{successes} package(s)").green()
+            format!("{built} built, {cached} cached").green()
         );
         Ok(())
     } else {
@@ -132,39 +172,89 @@ fn spawn(
     workspace: &Workspace,
     index: usize,
     script: &str,
+    force: bool,
     sender: async_channel::Sender<Completion>,
 ) {
     let package = workspace.packages[index].clone();
     let location = package
         .dir
         .strip_prefix(&workspace.root)
-        .unwrap_or(&package.dir);
-    println!(
-        "{} {} {}",
-        "building".cyan().bold(),
-        (&package.name).cyan(),
-        format!("({})", location.display()).dim()
-    );
+        .unwrap_or(&package.dir)
+        .display()
+        .to_string();
     let script = script.to_string();
     smol::spawn(async move {
-        let completion = build(index, package, script).await;
+        let completion = run_package(index, package, script, force, location).await;
         let _ = sender.send(completion).await;
     })
     .detach();
 }
 
-async fn build(index: usize, package: Package, script: String) -> Completion {
-    let dir = package.dir;
+async fn run_package(
+    index: usize,
+    package: Package,
+    script: String,
+    force: bool,
+    location: String,
+) -> Completion {
+    if !force {
+        let fresh = {
+            let package = package.clone();
+            let script = script.clone();
+            smol::unblock(move || cache::is_fresh(&package, &script)).await
+        };
+        match fresh {
+            Ok(true) => {
+                println!(
+                    "{} {} {}",
+                    "cached".dim().bold(),
+                    (&package.name).dim(),
+                    format!("({location})").dim()
+                );
+                return Completion::Cached(index);
+            }
+            Ok(false) => {}
+            Err(error) => eprintln!(
+                "{} {}: {}",
+                "cache check failed".yellow().bold(),
+                (&package.name).yellow(),
+                error
+            ),
+        }
+    }
+    println!(
+        "{} {} {}",
+        "building".cyan().bold(),
+        (&package.name).cyan(),
+        format!("({location})").dim()
+    );
+    let dir = package.dir.clone();
+    let build_script = script.clone();
     let output = smol::unblock(move || {
         pnpm::command()
             .arg("run")
-            .arg(&script)
+            .arg(&build_script)
             .current_dir(&dir)
             .output()
     })
     .await;
     match output {
-        Ok(output) if output.status.success() => Completion::Success(index),
+        Ok(output) if output.status.success() => {
+            let updated = {
+                let package = package.clone();
+                let script = script.clone();
+                smol::unblock(move || cache::update(&package, &script)).await
+            };
+            if let Err(error) = updated {
+                eprintln!(
+                    "{} {}: {}",
+                    "cache write failed".yellow().bold(),
+                    (&package.name).yellow(),
+                    error
+                );
+            }
+            Completion::Built(index)
+        }
         Ok(output) => Completion::Failure(index, output),
         Err(error) => Completion::SpawnFailure(index, error),
     }

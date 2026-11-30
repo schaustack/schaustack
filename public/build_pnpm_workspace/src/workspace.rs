@@ -14,6 +14,8 @@ pub struct Manifest {
     #[serde(default)]
     pub name: String,
     #[serde(default)]
+    pub files: Vec<String>,
+    #[serde(default)]
     pub scripts: HashMap<String, String>,
     #[serde(default)]
     pub dependencies: HashMap<String, String>,
