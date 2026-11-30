@@ -1,5 +1,5 @@
 {
-  "extends": "@schaustack/tsconfig/tsconfig.lib.json",
+  "extends": "@schaustack/tsconfig/lib",
   "compilerOptions": {
     "paths": { "@/*": ["./src/*"] }
   },

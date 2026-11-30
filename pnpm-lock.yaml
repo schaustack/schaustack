@@ -17,10 +17,32 @@ importers:
 
   packages/contrib: {}
 
+  packages/rolldown:
+    dependencies:
+      rolldown-plugin-dts:
+        specifier: ^0.30.2
+        version: 0.30.2(rolldown@1.3.4)(typescript@7.0.2)
+    devDependencies:
+      '@schaustack/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      rolldown:
+        specifier: ^1.3.4
+        version: 1.3.4
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
   packages/tsconfig: {}
 
   public/terminal-decorate:
     devDependencies:
+      '@schaustack/rolldown':
+        specifier: workspace:*
+        version: link:../../packages/rolldown
       '@schaustack/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -30,9 +52,6 @@ importers:
       rolldown:
         specifier: ^1.3.4
         version: 1.3.4
-      rolldown-plugin-dts:
-        specifier: ^0.30.2
-        version: 0.30.2(rolldown@1.3.4)(typescript@7.0.2)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2

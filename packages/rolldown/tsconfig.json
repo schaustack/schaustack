@@ -1,0 +1,4 @@
+{
+  "extends": "@schaustack/tsconfig/lib",
+  "include": ["src", "test", "rolldown.config.ts"]
+}

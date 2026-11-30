@@ -11,7 +11,9 @@ The package publishes JSON only and exposes no JavaScript entry point.
 2. `tsconfig.node.json` extends base and adds Node type definitions for code that runs in Node.
 3. `tsconfig.lib.json` extends node and adds declaration settings for Rolldown packages.
 
-Templates live under `src` and keep their `tsconfig.*.json` names in the exports map.
+Templates live under `src` as `tsconfig.*.json` files.
+The wildcard export maps `@schaustack/tsconfig/xxx` to `src/tsconfig.xxx.json`,
+so `@schaustack/tsconfig/lib` resolves to `src/tsconfig.lib.json`.
 Keep `paths` in the consuming package.
 A relative path in a shared template resolves from the template location,
 so an alias such as `@/*` would point at the template directory rather than the package source.
@@ -25,7 +27,7 @@ Set the package `paths` and `include` beside the `extends` field.
 
 ```json
 {
-  "extends": "@schaustack/tsconfig/tsconfig.lib.json",
+  "extends": "@schaustack/tsconfig/lib",
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"]

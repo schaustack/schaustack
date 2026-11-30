@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-
 import { Decorate, decorate } from "../src/index.ts"
 
 test("foreground styles", () => {

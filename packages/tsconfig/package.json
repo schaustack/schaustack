@@ -7,10 +7,7 @@
   ],
   "type": "module",
   "exports": {
-    "./tsconfig.base.json": "./src/tsconfig.base.json",
-    "./tsconfig.lib.json": "./src/tsconfig.lib.json",
-    "./tsconfig.node.json": "./src/tsconfig.node.json",
-    "./package.json": "./package.json"
+    "./*": "./src/tsconfig.*.json"
   },
   "publishConfig": {
     "access": "public"
