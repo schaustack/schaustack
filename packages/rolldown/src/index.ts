@@ -126,6 +126,7 @@ export function defineConfig(config: RolldownConfig): RolldownOptions[] {
       cwd: root,
       external: externalize(pkg, config.external),
       platform: config.platform ?? "node",
+      tsconfig: config.tsconfig ?? true,
     },
     baseOutput: {
       ...config.outputOptions,

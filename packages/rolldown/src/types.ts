@@ -39,7 +39,7 @@ export type RolldownConfig = {
   /** Extra external matchers. Strings follow Rolldown's exact match; regular expressions match freely. */
   external?: readonly (string | RegExp)[]
   /** Advanced input options merged into every generated build. */
-  inputOptions?: Omit<InputOptions, "cwd" | "external" | "input" | "plugins">
+  inputOptions?: Omit<InputOptions, "cwd" | "external" | "input" | "plugins" | "tsconfig">
   /** Library entries. Each entry emits ESM, CommonJS, and declarations. */
   lib?: readonly Entry[]
   /** Minify JavaScript output. Defaults to `true`. */
@@ -58,4 +58,6 @@ export type RolldownConfig = {
   root?: string
   /** Emit source maps. Defaults to `true`. */
   sourcemap?: boolean
+  /** Read the package tsconfig for source resolution. Defaults to `true`. */
+  tsconfig?: boolean | string
 }

@@ -17,7 +17,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "cargo run --quiet -p build_pnpm_workspace --",
+    "build": "build-pnpm-workspace",
     "build:self": "rolldown --config rolldown.config.ts",
     "test": "vitest run"
   },

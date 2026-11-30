@@ -42,6 +42,36 @@ Without a target, the command inspects the current directory.
 A directory inside a child package selects that package and its dependencies.
 The workspace root has no single package, so it requires `--workspace` or `--package`.
 
+## Node Binding
+
+The crate also ships a Node package named `build-pnpm-workspace`.
+It exposes the build entry point through a napi-rs addon, so a script can start
+a build without invoking the Rust command line.
+Build the native addon and generated loader once from the package root.
+
+```sh
+pnpm build:self
+```
+
+The napi-rs CLI writes the loader, declaration file, and native addon into `out`.
+The package resolves the loader and declarations through its `exports` field.
+
+```ts
+import { build } from "build-pnpm-workspace"
+
+const summary = await build({ workspace: true, force: true })
+console.log(summary.built, summary.cached, summary.failed)
+```
+
+Build failures are reported in `summary.failed`, while discovery and cycle
+errors reject the promise. The package also installs a `build-pnpm-workspace`
+command that forwards `--workspace`, `--package`, `--script`, and `--force`
+to the same binding.
+
+```sh
+node bin/build-pnpm-workspace.js --workspace
+```
+
 ## Scheduling
 
 The command lists child packages with `pnpm -r list --depth -1 --parseable`

@@ -17,12 +17,20 @@ enum Completion {
     SpawnFailure(usize, io::Error),
 }
 
+#[derive(Clone, Debug, Default)]
+pub struct BuildSummary {
+    pub built: Vec<String>,
+    pub cached: Vec<String>,
+    pub skipped: Vec<String>,
+    pub failed: Vec<String>,
+}
+
 pub fn run(
     workspace: &Workspace,
     plan: Plan,
     script: &str,
     force: bool,
-) -> Result<(), Box<dyn Error>> {
+) -> Result<BuildSummary, Box<dyn Error>> {
     smol::block_on(run_async(workspace, plan, script, force))
 }
 
@@ -31,7 +39,7 @@ async fn run_async(
     plan: Plan,
     script: &str,
     force: bool,
-) -> Result<(), Box<dyn Error>> {
+) -> Result<BuildSummary, Box<dyn Error>> {
     let total = plan.buildable.len();
     let (sender, receiver) = async_channel::unbounded();
     let mut indegree = plan.deps.iter().map(Vec::len).collect::<Vec<_>>();
@@ -45,9 +53,7 @@ async fn run_async(
         .collect::<VecDeque<_>>();
     let mut finished = 0usize;
     let mut skipped = 0usize;
-    let mut built = 0usize;
-    let mut cached = 0usize;
-    let mut failures = Vec::new();
+    let mut summary = BuildSummary::default();
 
     for index in ready.drain(..) {
         spawn(workspace, index, script, force, sender.clone());
@@ -61,7 +67,7 @@ async fn run_async(
         match completion {
             Completion::Built(index) => {
                 finished += 1;
-                built += 1;
+                summary.built.push(workspace.packages[index].name.clone());
                 println!(
                     "{} {}",
                     "built".green().bold(),
@@ -86,7 +92,7 @@ async fn run_async(
             }
             Completion::Cached(index) => {
                 finished += 1;
-                cached += 1;
+                summary.cached.push(workspace.packages[index].name.clone());
                 for &dependent in &plan.dependents[index] {
                     if blocked[dependent] {
                         continue;
@@ -105,50 +111,63 @@ async fn run_async(
             }
             Completion::Failure(index, output) => {
                 finished += 1;
-                failures.push(workspace.packages[index].name.clone());
+                summary.failed.push(workspace.packages[index].name.clone());
                 println!(
                     "{} {}",
                     "failed".red().bold(),
                     (&workspace.packages[index].name).red()
                 );
                 print_output(&output);
-                skip_dependents(&plan, &mut blocked, &mut skipped, index, workspace);
+                skip_dependents(
+                    &plan,
+                    &mut blocked,
+                    &mut skipped,
+                    &mut summary,
+                    index,
+                    workspace,
+                );
             }
             Completion::SpawnFailure(index, error) => {
                 finished += 1;
-                failures.push(workspace.packages[index].name.clone());
+                summary.failed.push(workspace.packages[index].name.clone());
                 println!(
                     "{} {}: {}",
                     "failed".red().bold(),
                     (&workspace.packages[index].name).red(),
                     error
                 );
-                skip_dependents(&plan, &mut blocked, &mut skipped, index, workspace);
+                skip_dependents(
+                    &plan,
+                    &mut blocked,
+                    &mut skipped,
+                    &mut summary,
+                    index,
+                    workspace,
+                );
             }
         }
     }
 
-    if failures.is_empty() {
-        println!(
-            "{} {}",
-            "finished".green().bold(),
-            format!("{built} built, {cached} cached").green()
-        );
-        Ok(())
+    let counts = format!(
+        "{} built, {} cached, {} skipped, {} failed",
+        summary.built.len(),
+        summary.cached.len(),
+        summary.skipped.len(),
+        summary.failed.len()
+    );
+    if summary.failed.is_empty() {
+        println!("{} {}", "finished".green().bold(), counts.green());
     } else {
-        Err(io::Error::other(format!(
-            "{} package(s) failed: {}",
-            failures.len(),
-            failures.join(", ")
-        ))
-        .into())
+        println!("{} {}", "finished".green().bold(), counts.red());
     }
+    Ok(summary)
 }
 
 fn skip_dependents(
     plan: &Plan,
     blocked: &mut [bool],
     skipped: &mut usize,
+    summary: &mut BuildSummary,
     index: usize,
     workspace: &Workspace,
 ) {
@@ -159,6 +178,9 @@ fn skip_dependents(
         }
         blocked[dependent] = true;
         *skipped += 1;
+        summary
+            .skipped
+            .push(workspace.packages[dependent].name.clone());
         println!(
             "{} {}",
             "skipped".yellow().bold(),

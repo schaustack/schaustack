@@ -245,6 +245,7 @@ test("merges advanced options", () => {
 
   assert.equal(esm.platform, "neutral")
   assert.equal(esm.treeshake, false)
+  assert.equal(esm.tsconfig, true)
   assert.ok(matches(patternsOf(esm), "virtual:module"))
   assert.deepEqual(outputOf(esm), {
     banner: "#!/usr/bin/env node",
@@ -254,6 +255,18 @@ test("merges advanced options", () => {
     minify: false,
     sourcemap: false,
   })
+})
+
+test("accepts a tsconfig override", () => {
+  const root = fixture({ type: "module" }, { "src/index.ts": "export {}\n" })
+  const [esm] = defineConfig({
+    root,
+    lib: ["index"],
+    dts: false,
+    tsconfig: "tsconfig.build.json",
+  })
+
+  assert.equal(esm.tsconfig, "tsconfig.build.json")
 })
 
 test("skips declarations when disabled", () => {
