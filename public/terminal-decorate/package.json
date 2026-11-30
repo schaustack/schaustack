@@ -1,0 +1,31 @@
+{
+  "name": "terminal-decorate",
+  "version": "0.0.0",
+  "files": [
+    "out"
+  ],
+  "type": "module",
+  "main": "./out/index.cjs",
+  "module": "./out/index.js",
+  "types": "./out/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js",
+      "require": "./out/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rolldown --config rolldown.config.ts",
+    "test": "node --test test/index.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "rolldown": "^1.3.4",
+    "rolldown-plugin-dts": "^0.30.2",
+    "typescript": "^6.0.3"
+  }
+}

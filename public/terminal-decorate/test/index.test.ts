@@ -1,0 +1,90 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+import { Decorate, decorate } from "../src/index.ts"
+
+test("foreground styles", () => {
+  assert.equal(decorate("x").red.toString(), "\u001B[31mx\u001B[39m")
+  assert.equal(decorate("x").hiYellow.toString(), "\u001B[93mx\u001B[39m")
+})
+
+test("background styles", () => {
+  assert.equal(decorate("x").bgBlue.toString(), "\u001B[44mx\u001B[49m")
+  assert.equal(decorate("x").bgHiCyan.toString(), "\u001B[106mx\u001B[49m")
+})
+
+test("effect styles", () => {
+  assert.equal(decorate("x").bold.toString(), "\u001B[1mx\u001B[22m")
+  assert.equal(decorate("x").dim.toString(), "\u001B[2mx\u001B[22m")
+  assert.equal(decorate("x").underline.toString(), "\u001B[4mx\u001B[24m")
+  assert.equal(decorate("x").strikethrough.toString(), "\u001B[9mx\u001B[29m")
+})
+
+test("indexed and rgb colors", () => {
+  assert.equal(decorate("x").colorCode(196).toString(), "\u001B[38;5;196mx\u001B[39m")
+  assert.equal(decorate("x").color(0x123abc).toString(), "\u001B[38;2;18;58;188mx\u001B[39m")
+  assert.equal(decorate("x").colorRgb(18, 58, 188).toString(), "\u001B[38;2;18;58;188mx\u001B[39m")
+})
+
+test("background colors", () => {
+  assert.equal(decorate("x").bgColorCode(22).toString(), "\u001B[48;5;22mx\u001B[49m")
+  assert.equal(decorate("x").bgColor(0x123abc).toString(), "\u001B[48;2;18;58;188mx\u001B[49m")
+  assert.equal(
+    decorate("x").bgColorRgb(18, 58, 188).toString(),
+    "\u001B[48;2;18;58;188mx\u001B[49m",
+  )
+})
+
+test("chained styles nest", () => {
+  assert.equal(decorate("x").red.dim.toString(), "\u001B[2m\u001B[31mx\u001B[39m\u001B[22m")
+})
+
+test("shared reset reapplies outer style", () => {
+  assert.equal(
+    decorate("x").bold.dim.toString(),
+    "\u001B[2m\u001B[1mx\u001B[22m\u001B[2m\u001B[22m",
+  )
+  assert.equal(
+    decorate("x").blue.red.toString(),
+    "\u001B[31m\u001B[34mx\u001B[39m\u001B[31m\u001B[39m",
+  )
+})
+
+test("different reset does not reapply", () => {
+  assert.equal(decorate("x").red.dim.toString(), "\u001B[2m\u001B[31mx\u001B[39m\u001B[22m")
+})
+
+test("reset inside content reapplies outer style", () => {
+  assert.equal(decorate("a\u001B[0mb").red.toString(), "\u001B[31ma\u001B[0m\u001B[31mb\u001B[39m")
+})
+
+test("extended color index is not a reset", () => {
+  assert.equal(
+    decorate("\u001B[38;5;22mX\u001B[39m").bold.toString(),
+    "\u001B[1m\u001B[38;5;22mX\u001B[39m\u001B[22m",
+  )
+})
+
+test("styles are immutable", () => {
+  const base = decorate("x")
+  assert.equal(base.red.toString(), "\u001B[31mx\u001B[39m")
+  assert.equal(base.toString(), "x")
+})
+
+test("coerces to a string", () => {
+  assert.equal(`${decorate("x").green}`, "\u001B[32mx\u001B[39m")
+  assert.equal(String(decorate("x").dim), "\u001B[2mx\u001B[22m")
+})
+
+test("the class is available without the factory", () => {
+  assert.equal(new Decorate("x").cyan.toString(), "\u001B[36mx\u001B[39m")
+})
+
+test("rejects invalid color values", () => {
+  assert.throws(() => decorate("x").colorCode(256), RangeError)
+  assert.throws(() => decorate("x").color(-1), RangeError)
+  assert.throws(() => decorate("x").colorRgb(0, 0, 256), RangeError)
+  assert.throws(() => decorate("x").bgColorCode(1.5), RangeError)
+  assert.throws(() => decorate("x").bgColor(0x1000000), RangeError)
+  assert.throws(() => decorate("x").bgColorRgb(0, -1, 0), RangeError)
+})

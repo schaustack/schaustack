@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": false,
+  "sortPackageJson": {
+    "sortScripts": true
+  },
   "ignorePatterns": ["Cargo.lock", "pnpm-lock.yaml"]
 }

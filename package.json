@@ -3,16 +3,18 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "pnpm run build:node",
+    "build:node": "pnpm --recursive --if-present run build",
     "fmt": "pnpm run fmt:node && pnpm run fmt:rust",
     "fmt:node": "oxfmt",
     "fmt:rust": "cargo fmt --all",
+    "gate": "pnpm run review && pnpm run test",
     "review": "pnpm run review:node && pnpm run review:rust",
     "review:node": "oxfmt --check && oxlint --no-error-on-unmatched-pattern",
     "review:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "test": "pnpm run test:node && pnpm run test:rust",
     "test:node": "pnpm --recursive --if-present run test",
-    "test:rust": "cargo test --workspace",
-    "gate": "pnpm run review && pnpm run test"
+    "test:rust": "cargo test --workspace"
   },
   "devDependencies": {
     "oxfmt": "^0.80.0",

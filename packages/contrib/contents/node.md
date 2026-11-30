@@ -10,6 +10,12 @@ The repository is a pnpm workspace that publishes public packages beside Rust cr
 3. Every package except the workspace root is public and sets `publishConfig.access` to `public`.
 4. A `public/xxx_xx` Rust crate may ship a Node binding named `xxx-xx` beside it.
 
+## Builds
+
+1. Build node packages with Rolldown.
+2. Emit ESM, CommonJS, and declarations, each with source maps.
+3. Write build output to `out`, never `dist`.
+
 ## Manifests
 
 1. Set `"type": "module"` on every package.
