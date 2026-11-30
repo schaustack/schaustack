@@ -4,7 +4,6 @@
   "compilerOptions": {
     "declaration": true,
     "declarationMap": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true
+    "allowImportingTsExtensions": true
   }
 }

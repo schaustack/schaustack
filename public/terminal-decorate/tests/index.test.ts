@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
-import test from "node:test"
-import { Decorate, decorate } from "../src/index.ts"
+import { test } from "vitest"
+import { Decorate, decorate } from "@/index.ts"
 
 test("foreground styles", () => {
   assert.equal(decorate("x").red.toString(), "\u001B[31mx\u001B[39m")

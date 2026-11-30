@@ -16,6 +16,11 @@ Links below are relative to this directory.
 - Checking a change before reporting: [verify.md](verify.md).
 - Changing repository state: [git.md](git.md).
 
+## Testing
+
+- Node and Vitest tests: [node-test.md](node-test.md).
+- Rust tests: [cargo-test.md](cargo-test.md).
+
 ## Commit and Branch Workflow
 
 - Preparing a commit: [commit.md](commit.md).

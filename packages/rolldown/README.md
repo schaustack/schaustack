@@ -17,6 +17,7 @@ export default defineConfig({
 
 The example emits ESM, CommonJS, and declarations for both library entries,
 plus one command build whose format follows the package type.
+Rolldown 1 or later is required; the package declares it as a peer dependency.
 
 ## Manifest
 

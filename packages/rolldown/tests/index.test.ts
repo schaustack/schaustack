@@ -2,13 +2,13 @@ import assert from "node:assert/strict"
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
-import { after, test } from "node:test"
 import type { ExternalOption, OutputOptions, RolldownOptions } from "rolldown"
+import { afterAll, test } from "vitest"
 import { defineConfig } from "../src/index.ts"
 
 const roots: string[] = []
 
-after(() => {
+afterAll(() => {
   for (const root of roots) rmSync(root, { recursive: true, force: true })
 })
 
@@ -16,6 +16,7 @@ function fixture(pkg: Record<string, unknown>, files: Record<string, string>): s
   const root = mkdtempSync(join(tmpdir(), "rolldown-config-"))
   roots.push(root)
   writeFileSync(join(root, "package.json"), JSON.stringify(pkg))
+  writeFileSync(join(root, "tsconfig.json"), "{}\n")
   for (const [file, content] of Object.entries(files)) {
     const target = join(root, file)
     mkdirSync(dirname(target), { recursive: true })

@@ -14,6 +14,7 @@ type SharedConfig = {
   baseInput: InputOptions
   baseOutput: OutputOptions
   plugins: RolldownConfig["plugins"]
+  root: string
   sourcemap: boolean
 }
 
@@ -63,7 +64,12 @@ function libConfigs(
       ...shared.baseInput,
       input,
       plugins: [
-        dts({ ...dtsOptions, dtsOnly: true, sourcemap: dtsOptions.sourcemap ?? shared.sourcemap }),
+        dts({
+          cwd: shared.root,
+          ...dtsOptions,
+          dtsOnly: true,
+          sourcemap: dtsOptions.sourcemap ?? shared.sourcemap,
+        }),
       ],
       output: { ...shared.baseOutput, format: "esm" },
     },
@@ -128,6 +134,7 @@ export function defineConfig(config: RolldownConfig): RolldownOptions[] {
       sourcemap,
     },
     plugins: config.plugins,
+    root,
     sourcemap,
   }
   const type = moduleType(pkg)

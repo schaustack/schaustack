@@ -7,7 +7,7 @@ The package publishes JSON only and exposes no JavaScript entry point.
 
 ## Templates
 
-1. `tsconfig.base.json` sets the target, module resolution, and strictness for all TypeScript.
+1. `tsconfig.base.json` sets the target, module resolution, strictness, and no-emit policy.
 2. `tsconfig.node.json` extends base and adds Node type definitions for code that runs in Node.
 3. `tsconfig.lib.json` extends node and adds declaration settings for Rolldown packages.
 
@@ -33,7 +33,7 @@ Set the package `paths` and `include` beside the `extends` field.
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "test", "rolldown.config.ts"]
+  "include": ["src", "tests", "*.config.ts"]
 }
 ```
 

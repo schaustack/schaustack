@@ -13,6 +13,6 @@ The README covers usage for consumers, while this file records contributor-only 
 
 ## Checks
 
-Run `pnpm build` and `pnpm test` in this package while iterating.
+Run `pnpm build` from the repository root, then `pnpm test` in this package while iterating.
 Run `pnpm gate` from the repository root before handing off a change.
 The build loads the source through the config, so a broken relative import fails there first.

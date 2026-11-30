@@ -3,21 +3,25 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm run build:node",
+    "build": "pnpm build:node",
     "build:node": "pnpm --recursive --if-present run build",
-    "fmt": "pnpm run fmt:node && pnpm run fmt:rust",
+    "fmt": "pnpm fmt:node && pnpm fmt:rust",
     "fmt:node": "oxfmt",
     "fmt:rust": "cargo fmt --all",
-    "gate": "pnpm run review && pnpm run test",
-    "review": "pnpm run review:node && pnpm run review:rust",
+    "gate": "pnpm review && pnpm test",
+    "review": "pnpm review:node && pnpm review:rust",
     "review:node": "oxfmt --check && oxlint --no-error-on-unmatched-pattern",
     "review:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
-    "test": "pnpm run test:node && pnpm run test:rust",
-    "test:node": "pnpm --recursive --if-present run test",
+    "test": "pnpm test:node && pnpm test:rust",
+    "test:node": "pnpm build:node && vitest run",
     "test:rust": "cargo test --workspace"
   },
   "devDependencies": {
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0"
+    "@schaustack/tsconfig": "workspace:*",
+    "@types/node": "^26.6.11",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "^7.0.2",
+    "vitest": "catalog:dev"
   }
 }

@@ -58,4 +58,6 @@ Indexed colors accept 0 to 255, and RGB colors accept 0 to 0xffffff.
 
 Run `pnpm build` and `pnpm test` inside this package.
 Builds emit ESM, CommonJS, and declarations into `out`.
-Tests run against the source directly, so no build is required before testing.
+Tests run against the source directly, but the test config loads the shared
+`@schaustack/vitest` package, so generate shared output once before a package-local run.
+`pnpm test` from the repository root builds shared packages before it runs Vitest.
