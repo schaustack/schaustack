@@ -38,6 +38,7 @@
     "clippy",
     "deque",
     "indegree",
+    "lockfiles",
     "napi",
     "oneline",
     "peekable",
@@ -49,6 +50,7 @@
     "serde",
     "smol",
     "strikethrough",
+    "thiserror",
     "unbuilt",
     "vitest"
   ]

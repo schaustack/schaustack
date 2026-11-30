@@ -88,16 +88,19 @@ and a dependency cycle is reported before any build starts.
 
 ## Caching
 
-Before building, the command hashes every input file path and its last modified time,
-then compares the result with the checksum stored under the package `node_modules`.
+Before building, the command feeds every input file path and its last modified time
+into a SHA-512 digest, then compares the digest with the checksum stored under the
+package `node_modules`.
 A package whose checksum still matches is reported as cached and skipped.
 Skipping is the default; `--force` bypasses the check and rebuilds every selected package.
-When a package actually rebuilds, its dependents also rebuild even if their own inputs are unchanged,
+When a package actually rebuilds, its dependents also rebuild
+even if their own inputs are unchanged,
 so a dependency change cannot leave dependents with stale output.
 
 In a git work tree the input set is every tracked file in the package.
 Outside git, or when the `git` command is unavailable, the command walks the package
-and respects configured ignore files; without one it ignores `node_modules` and keeps everything else.
+and respects configured ignore files;
+without one it ignores `node_modules` and keeps everything else.
 Files listed in the package `package.json` `files` field are added to the input set as well,
 so generated artifacts that the package publishes also participate in the checksum.
 The checksum file lives at `node_modules/.build_pnpm_workspace/checksum`.

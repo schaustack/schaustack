@@ -1,6 +1,6 @@
 use std::collections::{BTreeSet, VecDeque};
-use std::error::Error;
 
+use crate::BuildError;
 use crate::workspace::Workspace;
 
 #[derive(Debug)]
@@ -11,11 +11,7 @@ pub struct Plan {
 }
 
 impl Plan {
-    pub fn new(
-        workspace: &Workspace,
-        targets: &[usize],
-        script: &str,
-    ) -> Result<Self, Box<dyn Error>> {
+    pub fn new(workspace: &Workspace, targets: &[usize], script: &str) -> Result<Self, BuildError> {
         let selected: BTreeSet<usize> = targets.iter().copied().collect();
         let buildable = selected
             .iter()
@@ -47,7 +43,7 @@ impl Plan {
         self.buildable.is_empty()
     }
 
-    fn check_cycles(&self, workspace: &Workspace) -> Result<(), Box<dyn Error>> {
+    fn check_cycles(&self, workspace: &Workspace) -> Result<(), BuildError> {
         let mut indegree = self.deps.iter().map(Vec::len).collect::<Vec<_>>();
         let mut ready = self
             .buildable
@@ -75,7 +71,7 @@ impl Plan {
             .map(|&index| workspace.packages[index].name.as_str())
             .collect::<Vec<_>>()
             .join(", ");
-        Err(std::io::Error::other(format!("dependency cycle among: {cycle}")).into())
+        Err(BuildError::Cycle { packages: cycle })
     }
 }
 

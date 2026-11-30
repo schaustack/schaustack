@@ -32,7 +32,8 @@ Run `git merge --no-commit --no-ff <branch>`, then resolve every conflict before
 Use [conflict.md](conflict.md) for each conflict.
 Write a new message in the [commit-message.md](commit-message.md) shape, with these differences.
 
-1. Keep the title shape and lowercase style, using a normal type such as `feat`, `fix`, or `perf`, never `merge`.
+1. Keep the title shape and lowercase style, using a normal type such as
+   `feat`, `fix`, or `perf`, never `merge`.
 2. Replace the ordered aspect list with an unordered list of every extra commit title.
 3. Above twenty titles, keep the oldest ten, a line with `...`, then the newest ten.
 4. Keep the motivation paragraph, then explain only the important commits under `##`.

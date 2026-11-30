@@ -1,9 +1,22 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "public/build_pnpm_workspace", "public/terminal_decorate"]
+members = [
+  "crates/*",
+  "public/build_pnpm_workspace",
+  "public/check_lines",
+  "public/terminal_decorate",
+]
 
 [workspace.package]
 edition = "2024"
 
 [workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+ignore = "0.4"
+napi = { version = "3.16.3", default-features = false, features = ["napi8", "dyn-symbols"] }
+napi-build = "2.7.0"
+napi-derive = "3.7.2"
+serde = { version = "1", features = ["derive"] }
+smol = "2"
 terminal_decorate = { path = "public/terminal_decorate", version = "0.0.0" }
+thiserror = "2"

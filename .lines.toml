@@ -1,0 +1,3 @@
+# Every git-visible file is checked with the default limits.
+# Only ignores are configured here; built-in ignores always apply.
+exclude = ["Cargo.lock", "pnpm-lock.yaml"]

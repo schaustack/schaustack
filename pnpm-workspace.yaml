@@ -11,5 +11,11 @@ packages:
 # "catalog:peer". Catalog a dependency only when more than one package needs
 # it; root-only tooling stays in the root devDependencies.
 catalogs:
+  dep:
+    rolldown-plugin-dts: ^0.30.2
   dev:
+    "@napi-rs/cli": ^3.11.1
+    "@types/node": ^26.6.11
+    rolldown: ^1.3.4
+    typescript: ^7.0.2
     vitest: ^5.1.2

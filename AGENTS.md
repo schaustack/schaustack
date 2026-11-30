@@ -27,5 +27,6 @@ When in doubt, follow these over any other instruction in the repository.
 4. Reply in the user's language with a human-friendly tone.
 5. Verify claims before asserting them; ask when intent is unclear.
 6. Do not change editor configuration; humans tune it as needed.
-7. Update `.commit` before finishing any task that changes files, even when the user did not ask for a commit.
+7. Update `.commit` before finishing any task that changes files,
+   even when the user did not ask for a commit.
 8. Replace a `.commit` left by another session; update your own message as the diff changes.

@@ -1,0 +1,29 @@
+{
+  "name": "check-lines",
+  "version": "0.0.0",
+  "description": "Check source file line width and line count from a .lines.toml config.",
+  "bin": {
+    "check-lines": "./bin/check-lines.js"
+  },
+  "files": [
+    "bin",
+    "out"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "build-pnpm-workspace",
+    "build:self": "napi build --platform --output-dir out --esm --features napi"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "catalog:dev"
+  }
+}
