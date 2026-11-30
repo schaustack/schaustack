@@ -1,0 +1,182 @@
+use std::collections::VecDeque;
+use std::error::Error;
+use std::io;
+use std::process::Output;
+
+use terminal_decorate::Decorate;
+
+use crate::plan::Plan;
+use crate::pnpm;
+use crate::workspace::{Package, Workspace};
+
+enum Completion {
+    Success(usize),
+    Failure(usize, Output),
+    SpawnFailure(usize, io::Error),
+}
+
+pub fn run(workspace: &Workspace, plan: Plan, script: &str) -> Result<(), Box<dyn Error>> {
+    smol::block_on(run_async(workspace, plan, script))
+}
+
+async fn run_async(workspace: &Workspace, plan: Plan, script: &str) -> Result<(), Box<dyn Error>> {
+    let total = plan.buildable.len();
+    let (sender, receiver) = async_channel::unbounded();
+    let mut indegree = plan.deps.iter().map(Vec::len).collect::<Vec<_>>();
+    let mut blocked = vec![false; workspace.packages.len()];
+    let mut ready = plan
+        .buildable
+        .iter()
+        .copied()
+        .filter(|&index| indegree[index] == 0)
+        .collect::<VecDeque<_>>();
+    let mut finished = 0usize;
+    let mut skipped = 0usize;
+    let mut successes = 0usize;
+    let mut failures = Vec::new();
+
+    for index in ready.drain(..) {
+        spawn(workspace, index, script, sender.clone());
+    }
+
+    while finished + skipped < total {
+        let completion = receiver
+            .recv()
+            .await
+            .map_err(|error| io::Error::other(error.to_string()))?;
+        match completion {
+            Completion::Success(index) => {
+                finished += 1;
+                successes += 1;
+                println!(
+                    "{} {}",
+                    "built".green().bold(),
+                    (&workspace.packages[index].name).green()
+                );
+                for &dependent in &plan.dependents[index] {
+                    if blocked[dependent] {
+                        continue;
+                    }
+                    indegree[dependent] -= 1;
+                    if indegree[dependent] == 0 {
+                        spawn(workspace, dependent, script, sender.clone());
+                    }
+                }
+            }
+            Completion::Failure(index, output) => {
+                finished += 1;
+                failures.push(workspace.packages[index].name.clone());
+                println!(
+                    "{} {}",
+                    "failed".red().bold(),
+                    (&workspace.packages[index].name).red()
+                );
+                print_output(&output);
+                skip_dependents(&plan, &mut blocked, &mut skipped, index, workspace);
+            }
+            Completion::SpawnFailure(index, error) => {
+                finished += 1;
+                failures.push(workspace.packages[index].name.clone());
+                println!(
+                    "{} {}: {}",
+                    "failed".red().bold(),
+                    (&workspace.packages[index].name).red(),
+                    error
+                );
+                skip_dependents(&plan, &mut blocked, &mut skipped, index, workspace);
+            }
+        }
+    }
+
+    if failures.is_empty() {
+        println!(
+            "{} {}",
+            "finished".green().bold(),
+            format!("{successes} package(s)").green()
+        );
+        Ok(())
+    } else {
+        Err(io::Error::other(format!(
+            "{} package(s) failed: {}",
+            failures.len(),
+            failures.join(", ")
+        ))
+        .into())
+    }
+}
+
+fn skip_dependents(
+    plan: &Plan,
+    blocked: &mut [bool],
+    skipped: &mut usize,
+    index: usize,
+    workspace: &Workspace,
+) {
+    let mut stack = plan.dependents[index].clone();
+    while let Some(dependent) = stack.pop() {
+        if blocked[dependent] {
+            continue;
+        }
+        blocked[dependent] = true;
+        *skipped += 1;
+        println!(
+            "{} {}",
+            "skipped".yellow().bold(),
+            (&workspace.packages[dependent].name).yellow()
+        );
+        stack.extend(plan.dependents[dependent].iter().copied());
+    }
+}
+
+fn spawn(
+    workspace: &Workspace,
+    index: usize,
+    script: &str,
+    sender: async_channel::Sender<Completion>,
+) {
+    let package = workspace.packages[index].clone();
+    let location = package
+        .dir
+        .strip_prefix(&workspace.root)
+        .unwrap_or(&package.dir);
+    println!(
+        "{} {} {}",
+        "building".cyan().bold(),
+        (&package.name).cyan(),
+        format!("({})", location.display()).dim()
+    );
+    let script = script.to_string();
+    smol::spawn(async move {
+        let completion = build(index, package, script).await;
+        let _ = sender.send(completion).await;
+    })
+    .detach();
+}
+
+async fn build(index: usize, package: Package, script: String) -> Completion {
+    let dir = package.dir;
+    let output = smol::unblock(move || {
+        pnpm::command()
+            .arg("run")
+            .arg(&script)
+            .current_dir(&dir)
+            .output()
+    })
+    .await;
+    match output {
+        Ok(output) if output.status.success() => Completion::Success(index),
+        Ok(output) => Completion::Failure(index, output),
+        Err(error) => Completion::SpawnFailure(index, error),
+    }
+}
+
+fn print_output(output: &Output) {
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    if !stdout.trim().is_empty() {
+        println!("{}", stdout.trim_end().dim());
+    }
+    if !stderr.trim().is_empty() {
+        eprintln!("{}", stderr.trim_end().dim());
+    }
+}

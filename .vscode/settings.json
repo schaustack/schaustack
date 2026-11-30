@@ -35,13 +35,18 @@
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
   "cSpell.words": [
     "clippy",
+    "deque",
+    "indegree",
     "oneline",
     "peekable",
     "println",
     "rrggbb",
     "schau",
     "schaustack",
+    "serde",
+    "smol",
     "strikethrough",
+    "unbuilt",
     "vitest"
   ]
 }

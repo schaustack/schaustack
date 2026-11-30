@@ -1,0 +1,13 @@
+[package]
+name = "build_pnpm_workspace"
+description = "Build pnpm workspace packages in dependency order."
+version = "0.0.0"
+edition = { workspace = true }
+
+[dependencies]
+async-channel = "2"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+smol = "2"
+terminal_decorate = { workspace = true }
