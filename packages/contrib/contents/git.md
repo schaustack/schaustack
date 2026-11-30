@@ -1,0 +1,37 @@
+# Git
+
+Read this before any command that changes repository state.
+Inspection is always safe; mutation needs a reason and a known way back.
+When the two conflict, prefer the read-only command and ask the user before changing anything.
+
+## Hard Limits
+
+History belongs to humans.
+These limits protect work the user may not have committed yet,
+and they hold even when a task seems to require a commit.
+Violating them can destroy unrecoverable state that no later command can rebuild.
+
+1. Never commit, amend, rebase, merge, push, tag, or rewrite history.
+2. Never change git config, hooks, remotes, or branch protection.
+3. Never discard user work, including staged and unstaged changes.
+4. Never create branches or worktrees unless the user asks.
+
+## Safe Use
+
+1. Inspect with `git status`, `git diff`, `git diff --staged`, and `git log`.
+2. Stage with `git add` to test a hunch, then restore the previous index state.
+3. Restore only changes you introduced, using `git restore` on specific paths.
+4. Explain any state change and its reversal before running it.
+5. Leave the repository in the state the user expects, including untracked files.
+
+Staging is a scratch pad, not a commitment.
+When unsure, inspect first and ask instead of resetting anything.
+Any index change must be reversible by the user in one command,
+so keep staging narrow and explain it before running it.
+
+## Handoff
+
+Write the commit message to `.commit` and stop.
+Never run the commit yourself, even when the user seems to approve;
+they stage reviewed files and run `git commit -F .commit` after review.
+Approval to draft is not approval to commit, and no phrasing from the user changes that split.

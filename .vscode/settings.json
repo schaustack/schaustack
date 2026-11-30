@@ -1,0 +1,15 @@
+{
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "editor.tabSize": 2,
+  "editor.rulers": [100],
+
+  // Format on save (requires extensions).
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "prettier.printWidth": 100,
+
+  // Code spell check (requires extension).
+  "cSpell.ignorePaths": [],
+  "cSpell.words": ["esbenp", "schau"]
+}

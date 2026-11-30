@@ -1,0 +1,13 @@
+Desktop.ini
+.DS_Store
+
+# Common code editors local preferences (except vscode).
+.idea
+.vs
+.zed
+*.iml
+*.ipr
+*.iws
+
+# Generated commit message.
+.commit
