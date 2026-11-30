@@ -17,7 +17,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "rolldown --config rolldown.config.ts",
+    "build": "build-pnpm-workspace",
+    "build:self": "rolldown --config rolldown.config.ts",
     "test": "vitest run"
   },
   "devDependencies": {

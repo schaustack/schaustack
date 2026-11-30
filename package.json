@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm build:node",
-    "build:node": "pnpm --recursive --if-present run build",
+    "build": "cargo run --quiet -p build_pnpm_workspace -- --workspace",
+    "build:napi": "build-pnpm-workspace --workspace",
     "fmt": "pnpm fmt:node && pnpm fmt:rust",
     "fmt:node": "oxfmt",
     "fmt:rust": "cargo fmt --all",
@@ -13,12 +13,13 @@
     "review:node": "oxfmt --check && oxlint --no-error-on-unmatched-pattern",
     "review:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
     "test": "pnpm test:node && pnpm test:rust",
-    "test:node": "pnpm build:node && vitest run",
+    "test:node": "pnpm build && vitest run",
     "test:rust": "cargo test --workspace"
   },
   "devDependencies": {
     "@schaustack/tsconfig": "workspace:*",
     "@types/node": "^26.6.11",
+    "build-pnpm-workspace": "workspace:*",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "typescript": "^7.0.2",

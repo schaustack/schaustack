@@ -51,7 +51,7 @@ Verification stays in the completion report, where it explains what ran for this
 
 ## Message Variants
 
-A merge commit keeps this structure but changes the title type and list order;
+A merge commit keeps this structure but uses an unordered list and a normal type;
 [merge.md](merge.md) describes the differences.
 A squash message keeps this structure unchanged;
 [squash.md](squash.md) describes how to fuse the intent.

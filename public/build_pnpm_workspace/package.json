@@ -1,0 +1,29 @@
+{
+  "name": "build-pnpm-workspace",
+  "version": "0.0.0",
+  "description": "Build pnpm workspace packages in dependency order.",
+  "bin": {
+    "build-pnpm-workspace": "./bin/build-pnpm-workspace.js"
+  },
+  "files": [
+    "bin",
+    "out"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "cargo run --quiet -p build_pnpm_workspace --",
+    "build:self": "napi build --platform --output-dir out --esm --features napi"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.11.1"
+  }
+}

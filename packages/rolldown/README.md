@@ -60,6 +60,11 @@ Every name in `dependencies`, `peerDependencies`, and `optionalDependencies` sta
 Package subpaths and Node builtin modules are external as well, including the `node:` prefix.
 Pass `external` to add exact strings or regular expressions when a build imports something else.
 
+## TypeScript
+
+Rolldown reads the package tsconfig by default, so source imports that use `paths`
+resolve during the build. Set `tsconfig` to a path or `false` to change it.
+
 ## Options
 
 - `packageJson`: parsed manifest or a path; defaults to `<root>/package.json`.
@@ -70,6 +75,7 @@ Pass `external` to add exact strings or regular expressions when a build imports
 - `sourcemap`: write source maps; defaults to `true`.
 - `minify`: minify JavaScript output; defaults to `true`.
 - `platform`: expected runtime platform; defaults to `node`.
+- `tsconfig`: read the package tsconfig; defaults to `true`, or pass a path.
 - `dts`: declaration options, or `false` to skip declaration output.
 - `external`: extra external matchers.
 - `plugins`: plugins for the JavaScript builds.
