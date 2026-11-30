@@ -6,10 +6,25 @@
 
   // Format on save (requires extensions).
   "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "prettier.printWidth": 100,
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "[rust]": { "editor.tabSize": 4, "editor.defaultFormatter": "rust-lang.rust-analyzer" },
+
+  // Output files visualization.
+  "editor.wordWrapColumn": 100,
+  "[markdown]": { "editor.wordWrap": "wordWrapColumn" },
+  "files.associations": {
+    ".commit": "markdown"
+  },
+
+  // File nesting.
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "pnpm-lock.yaml",
+    "Cargo.toml": "Cargo.lock"
+  },
 
   // Code spell check (requires extension).
-  "cSpell.ignorePaths": [],
-  "cSpell.words": ["esbenp", "oneline", "schau"]
+  "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
+  "cSpell.words": ["oneline", "schau", "schaustack"]
 }

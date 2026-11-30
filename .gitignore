@@ -11,3 +11,10 @@ Desktop.ini
 
 # Generated commit message.
 .commit
+
+# Node.
+node_modules
+out
+
+# Rust.
+target

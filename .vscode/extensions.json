@@ -1,3 +1,8 @@
 {
-  "recommendations": ["esbenp.prettier-vscode", "streetsidesoftware.code-spell-checker"]
+  "recommendations": [
+    "rust-lang.rust-analyzer",
+    "redhat.vscode-yaml",
+    "oxc.oxc-vscode",
+    "streetsidesoftware.code-spell-checker"
+  ]
 }

@@ -11,6 +11,7 @@ Existing patterns win over personal preference, so inspect neighboring files fir
 3. Keep diffs reviewable; split unrelated work into separate commits.
 4. Leave formatting, imports, and naming consistent with the file.
 5. Remove debug output, temporary files, and dead code before finishing.
+6. Wrap comment lines at sentence or clause boundaries, not to fill a width.
 
 ## Dependencies
 

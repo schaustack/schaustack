@@ -27,6 +27,12 @@ You can contribute without any AI tool.
 The rules are detailed, so read only what the current task needs instead of everything at once.
 [index.md](packages/contrib/contents/index.md) maps each scenario to the guide that covers it.
 
+## Before Commit
+
+Run `pnpm gate` from the repository root before staging a commit.
+It covers format, review, and test for node and rust, and warnings fail.
+No git hook enforces this, so the gate is a process requirement rather than an automatic block.
+
 ## Guide Set
 
 Each guide covers one scenario, so you never need to hold the whole process in your head.

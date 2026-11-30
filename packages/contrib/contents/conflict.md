@@ -12,6 +12,16 @@ Resolve every conflict before staging, and never run the final commit.
 4. Stage only the files you resolved, then inspect `git diff --cached`.
 5. Re-run the review gate in [verify.md](verify.md) and fix failures before handoff.
 
+## Lockfiles
+
+1. Never read or merge lockfile conflict markers; `pnpm-lock.yaml` and `Cargo.lock` are generated.
+2. Keep the manifest resolution, then take either side or delete the lockfile.
+3. Regenerate it with `pnpm install` or `cargo generate-lockfile`.
+4. Stage the regenerated lockfile only after the command succeeds.
+5. Treat the manifests as the source of truth and the lockfile as derived output.
+
+Lockfiles are derived output, so reading their markers wastes context without changing the result.
+
 ## Report
 
 1. Name each conflict you resolved and the behavior you preserved.

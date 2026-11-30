@@ -5,6 +5,11 @@ Load only the entry that matches current task;
 every guide stays short and covers one situation.
 Links below are relative to this directory.
 
+## Layout and Tooling
+
+- Node and pnpm packages: [node.md](node.md).
+- Rust and Cargo crates: [rust.md](rust.md).
+
 ## Source, Verification, and Git
 
 - Editing source: [code.md](code.md).
@@ -24,5 +29,6 @@ Links below are relative to this directory.
 - Writing markdown prose: [markdown.md](markdown.md).
 - Choosing language or voice: [tone.md](tone.md).
 - Unclear or doubtful request: [ask.md](ask.md).
+- Narrow follow-up in a subtask: [subtask.md](subtask.md).
 - Touching editor configuration: [editor.md](editor.md).
 - Human-facing AI practice: [ai.md](ai.md).

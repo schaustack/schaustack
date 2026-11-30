@@ -12,6 +12,9 @@ Read only the guide matching current task, and load it before acting.
 Loading everything wastes tokens without improving decisions, so respect that table.
 
 - Before editing source: [code.md](packages/contrib/contents/code.md).
+- Before editing a Node package: [node.md](packages/contrib/contents/node.md).
+- Before editing a Rust crate: [rust.md](packages/contrib/contents/rust.md).
+- Narrow follow-up with little prior context: [subtask.md](packages/contrib/contents/subtask.md).
 - Before reporting completion: [verify.md](packages/contrib/contents/verify.md).
 - Before any state-changing git command: [git.md](packages/contrib/contents/git.md).
 - Before merging a branch, load [merge.md](packages/contrib/contents/merge.md) first.

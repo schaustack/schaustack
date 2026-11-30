@@ -12,6 +12,12 @@ Unsupported confidence damages trust more than a known gap.
 3. Never invent a command; ask when the correct command is unknown.
 4. Re-run a failed check after fixing it, and quote the final output.
 
+## Gate
+
+Run `pnpm gate` from the repository root before preparing a commit.
+It runs the `review` and `test` groups for node and rust, and warnings fail the command.
+No git hook enforces the gate, so the rule lives here and applies to every contributor.
+
 ## Review
 
 1. Inspect `git diff` and `git status` for stray edits and generated files.

@@ -13,6 +13,9 @@ good delegation and careful review matter more than long prompts.
 3. Name the files or packages likely involved to save search time.
 4. Ask for a plan before risky or multi-file work, then approve or redirect.
 5. Let the agent ask questions; a precise answer is cheaper than a guess.
+6. Prefer a subtask for a narrow follow-up, then resume the main task.
+
+A narrow follow-up fits a subtask; [subtask.md](subtask.md) covers when to split and how to resume.
 
 ## Review
 

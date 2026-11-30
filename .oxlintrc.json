@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "jsdoc",
+    "node",
+    "promise",
+    "vitest"
+  ],
+  "env": { "node": true },
+  "options": { "denyWarnings": true },
+  "categories": {
+    "pedantic": "warn",
+    "perf": "warn",
+    "suspicious": "warn"
+  }
+}
