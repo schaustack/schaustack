@@ -1,0 +1,18 @@
+{
+  "name": "@schaustack/tsconfig",
+  "version": "0.0.0",
+  "description": "Shared TypeScript configuration templates for SchauStack packages.",
+  "files": [
+    "src"
+  ],
+  "type": "module",
+  "exports": {
+    "./tsconfig.base.json": "./src/tsconfig.base.json",
+    "./tsconfig.lib.json": "./src/tsconfig.lib.json",
+    "./tsconfig.node.json": "./src/tsconfig.node.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

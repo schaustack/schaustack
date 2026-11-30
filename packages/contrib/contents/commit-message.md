@@ -45,6 +45,10 @@ so timidity costs more than error.
 Skip trivia such as spelling-rule or formatting-only tweaks;
 they add noise without explaining intent.
 
+Do not add a verification section or claim that the gate passes.
+The gate is a required handoff step, so the message records intent rather than checks.
+Verification stays in the completion report, where it explains what ran for this task.
+
 ## Message Variants
 
 A merge commit keeps this structure but changes the title type and list order;

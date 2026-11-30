@@ -17,8 +17,13 @@ importers:
 
   packages/contrib: {}
 
+  packages/tsconfig: {}
+
   public/terminal-decorate:
     devDependencies:
+      '@schaustack/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11

@@ -1,19 +1,7 @@
 {
+  "extends": "@schaustack/tsconfig/tsconfig.lib.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "paths": {
-      "@/*": ["./src/*"]
-    },
-    "strict": true,
-    "declaration": true,
-    "declarationMap": true,
-    "allowImportingTsExtensions": true,
-    "noEmit": true,
-    "verbatimModuleSyntax": true,
-    "types": ["node"],
-    "skipLibCheck": true
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src", "test", "rolldown.config.ts"]
 }

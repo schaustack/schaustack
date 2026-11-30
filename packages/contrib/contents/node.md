@@ -30,11 +30,16 @@ Review neighboring declarations before introducing the other form.
 
 ## TypeScript Configuration
 
-Map `@/*` to `./src/*` in every TypeScript `tsconfig.json`.
-The alias gives source imports a stable prefix as the package grows.
-Keep the mapping in the package tsconfig rather than the workspace root.
-Use the latest stable TypeScript release.
-Treat the alias as the source root for type checking and editor resolution.
+1. Prefer a shared template from `@schaustack/tsconfig` over restating compiler options.
+2. Pick `tsconfig.base.json`, `tsconfig.node.json`, or `tsconfig.lib.json` by package kind.
+3. Map `@/*` to `./src/*` in every TypeScript `tsconfig.json`.
+4. Keep the mapping in the package tsconfig rather than a shared template.
+5. Use the latest stable TypeScript release.
+
+The shared template keeps target and strictness aligned as packages are added.
+A relative path in a shared template resolves from the template location,
+so `@/*` would point at the template directory instead of the package source.
+The alias gives source imports a stable prefix and keeps type resolution on the source root.
 
 ## Build Output
 
