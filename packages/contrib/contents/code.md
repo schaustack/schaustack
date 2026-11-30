@@ -12,9 +12,11 @@ Existing patterns win over personal preference, so inspect neighboring files fir
 4. Leave formatting, imports, and naming consistent with the file.
 5. Remove debug output, temporary files, and dead code before finishing.
 6. Wrap comment lines at sentence or clause boundaries, not to fill a width.
-7. Keep related statements and top-level items adjacent, without a blank line between them.
+7. Keep related statements and top-level items adjacent,
+   without a blank line between them.
 8. Add a blank line only where a phase change helps, such as setup before a loop.
-9. Avoid padding a short function with blank lines; dense flow is fine when the code is clear.
+9. Avoid padding a short function with blank lines;
+   dense flow is fine when the code is clear.
 
 ## Comment Documentation
 
@@ -22,9 +24,11 @@ Existing patterns win over personal preference, so inspect neighboring files fir
 2. If the title line is all you can say, omit the doc instead.
 3. When a doc is needed, open with a one-line title that introduces the item.
 4. Add more than one paragraph below the title, and use several when depth helps.
-5. Aim for at least three lines per paragraph, and avoid single-sentence paragraphs.
+5. Aim for at least three lines per paragraph,
+   and avoid single-sentence paragraphs.
 6. Add lists or subtitles when they make a longer explanation easier to scan.
-7. Break paragraph lines at clause boundaries the way [markdown.md](markdown.md) does.
+7. Break paragraph lines at clause boundaries the way
+   [markdown.md](markdown.md) does.
 8. Write public docs for callers and private docs for other maintainers.
 9. Spend detail on ambiguous or error-prone code; leave simple APIs undocumented.
 

@@ -36,7 +36,8 @@ Pass `--script <NAME>` when a package uses another self-build script name.
 1. `-w, --workspace` builds all child packages; it conflicts with `--package`.
 2. `-p, --package <PATH>` builds one package and its buildable dependencies.
 3. `--script <NAME>` selects the per-package script; the default is `build:self`.
-4. `--force` builds every selected package even when its cached checksum still matches.
+4. `--force` builds every selected package even when its cached checksum
+   still matches.
 
 Without a target, the command inspects the current directory.
 A directory inside a child package selects that package and its dependencies.

@@ -7,7 +7,8 @@ Unsupported confidence damages trust more than a known gap.
 
 ## Verification Commands
 
-1. Read the root `README` and package manifests for test, lint, and typecheck scripts.
+1. Read the root `README` and package manifests for test, lint,
+   and typecheck scripts.
 2. Run the narrowest relevant check first, then broader checks.
 3. Never invent a command; ask when the correct command is unknown.
 4. Re-run a failed check after fixing it, and quote the final output.

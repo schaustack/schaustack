@@ -24,7 +24,8 @@ Use it for a single detail rather than for a change that needs the whole picture
 1. Read `git diff` before trusting any summary.
 2. Require tests or lint when they exist; reject unverified claims.
 3. Check that the change matches the request and nothing extra slipped in.
-4. Review `.commit` wording, stage files, then run `git commit -F .commit` yourself.
+4. Review `.commit` wording, stage files, then run `git commit -F
+   .commit` yourself.
 5. Keep commits small enough to review in one sitting.
 
 ## Recovering Direction

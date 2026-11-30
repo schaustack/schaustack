@@ -1,9 +1,10 @@
 # check_lines
 
-Check source file line width, line count, title width, and list item width
-from a `.lines.toml` config.
+Check source file line width, line count, title width, list item width,
+and list item counts from a `.lines.toml` config.
 The default limits are 100 columns, 300 lines, 65 characters per title,
-and 80 characters per list item.
+80 characters per list item, and 3 to 9 items per ordered list.
+Unordered list count checks are disabled by default.
 Every git-visible file is checked, including JSON, YAML, TOML, and Markdown.
 Every limit is configurable, and a file can raise its own limits with a comment.
 The crate ships a Rust command and a napi-rs binding for Node callers.
@@ -30,13 +31,15 @@ check-lines --root packages/rolldown --config .lines.toml
 ```
 
 The command exits with `0` when every checked file passes and `1` when any file
-has a width or count issue. Failures print the file, rule, offending line, actual
-size, and configured limit.
+has an issue. Failures print the file, rule, offending line, actual size or
+count, and configured limit.
 
 ## Config File
 
 `.lines.toml` lives at the root of the tree to check.
 Top-level `width`, `count`, `title`, and `list` are defaults for every rule.
+List count checks use `ordered_list` and `unordered_list` booleans plus their
+`_min` and `_max` item bounds. Set a boolean to `false` to disable that check.
 A top-level `exclude` list applies to every file and is usually all you need.
 Optional `[[comments]]` entries configure comment markers; see the next section.
 Each optional `[[config]]` entry may override the limits and add its own
@@ -48,6 +51,13 @@ count = 300
 title = 65
 list = 80
 
+ordered_list = true
+ordered_list_min = 3
+ordered_list_max = 9
+unordered_list = false
+unordered_list_min = 3
+unordered_list_max = 9
+
 exclude = ["**/Cargo.lock", "**/pnpm-lock.yaml"]
 
 [[config]]
@@ -57,6 +67,9 @@ width = 120
 count = 400
 title = 90
 list = 120
+unordered_list = true
+unordered_list_min = 2
+unordered_list_max = 6
 ```
 
 An empty `include` list matches every file, so the default needs no include.
@@ -93,7 +106,8 @@ block = [["/*", "*/"], ["<!--", "-->"]]
 Built-in markers cover these file types:
 
 1. Rust: line `//` and block `/* ... */`.
-2. Node: the same markers for `js`, `jsx`, `ts`, `tsx`, `mjs`, `cjs`, `mts`, and `cts`.
+2. Node: the same markers for `js`, `jsx`, `ts`, `tsx`, `mjs`, `cjs`, `mts`, and
+   `cts`.
 3. JSON: line `//` and block `/* ... */` for `json`, `jsonc`, and `json5`.
 4. YAML: line `#` for `yaml` and `yml`.
 5. TOML: line `#`.
@@ -127,6 +141,17 @@ a Rust doc comment like the following is checked for both widths:
 /// # A short title
 /// - a list item that stays within the configured width
 ```
+
+## List Counts
+
+Consecutive list items of the same kind form one list.
+Ordered lists are checked by default and must contain 3 to 9 items.
+Unordered lists are not counted by default; set `unordered_list = true` to check them.
+Nested items belong to their own list, so they do not count toward the parent list.
+A list below its minimum reports the minimum as the limit,
+and a list above its maximum reports the maximum.
+Both list kinds accept their own `_min` and `_max` bounds,
+and setting the boolean to `false` disables that count check for a rule.
 
 ## Per-File Limits
 

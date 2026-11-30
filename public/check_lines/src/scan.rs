@@ -6,7 +6,7 @@ use ignore::WalkBuilder;
 
 use crate::CheckError;
 use crate::comment::Markers;
-use crate::config::{Config, Rule};
+use crate::config::{Config, ListCount, Rule};
 use crate::directive;
 use crate::report::{FileReport, Issue, IssueKind};
 
@@ -29,6 +29,8 @@ pub(crate) struct Candidate {
     count: usize,
     title: usize,
     list: usize,
+    ordered: ListCount,
+    unordered: ListCount,
     markers: Markers,
 }
 
@@ -117,6 +119,8 @@ fn candidate(path: PathBuf, relative: String, rule: &Rule, markers: Markers) -> 
         count: rule.count,
         title: rule.title,
         list: rule.list,
+        ordered: rule.ordered,
+        unordered: rule.unordered,
         markers,
     }
 }
@@ -183,8 +187,12 @@ pub(crate) fn check(candidate: Candidate) -> Result<FileReport, CheckError> {
         &source,
         &candidate.relative,
         &candidate.markers,
-        limits.title,
-        limits.list,
+        crate::doc::Limits {
+            title: limits.title,
+            list: limits.list,
+            ordered: candidate.ordered,
+            unordered: candidate.unordered,
+        },
     ));
     if lines > limits.count as u32 {
         issues.push(Issue {

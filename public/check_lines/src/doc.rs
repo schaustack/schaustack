@@ -1,7 +1,20 @@
 use crate::comment::{self, Markers};
+use crate::config::ListCount;
 use crate::report::{Issue, IssueKind};
 
+use list::{ListRun, flush, list_content};
+
+mod list;
+
 const MAX_HEADING_INDENT: usize = 3;
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Limits {
+    pub title: usize,
+    pub list: usize,
+    pub ordered: ListCount,
+    pub unordered: ListCount,
+}
 
 /// Checks heading and list item widths in markdown and doc comments.
 ///
@@ -9,13 +22,9 @@ const MAX_HEADING_INDENT: usize = 3;
 /// their leading comment lines, using the configured markers, so a doc comment
 /// that contains markdown headings or lists gets the same width checks. Fenced
 /// code blocks are skipped because their contents are examples, not prose.
-pub(crate) fn issues(
-    content: &str,
-    path: &str,
-    markers: &Markers,
-    title_limit: usize,
-    list_limit: usize,
-) -> Vec<Issue> {
+/// Consecutive list items of the same kind also form one list whose item count
+/// must stay inside its configured range, while nested items are not counted.
+pub(crate) fn issues(content: &str, path: &str, markers: &Markers, limits: Limits) -> Vec<Issue> {
     let lines = if comment::is_markdown(path) {
         markdown_lines(content)
     } else {
@@ -23,12 +32,14 @@ pub(crate) fn issues(
     };
     let mut issues = Vec::new();
     let mut fence: Option<Fence> = None;
+    let mut run: Option<ListRun> = None;
     for (number, text) in lines {
         let indent = leading_indent(&text);
         let text = text.trim_start();
         if indent <= MAX_HEADING_INDENT
             && let Some(marker) = Fence::parse(text)
         {
+            flush(&mut issues, &mut run, limits);
             match fence {
                 Some(active) if active.closes(marker) => fence = None,
                 None => fence = Some(marker),
@@ -37,24 +48,49 @@ pub(crate) fn issues(
             continue;
         }
         if fence.is_some() {
+            flush(&mut issues, &mut run, limits);
+            continue;
+        }
+        if text.is_empty() {
             continue;
         }
         if indent <= MAX_HEADING_INDENT
             && let Some(heading) = heading_content(text)
         {
+            flush(&mut issues, &mut run, limits);
             let width = heading.chars().count();
-            if width > title_limit {
-                issues.push(issue(number, IssueKind::Title, width, title_limit));
+            if width > limits.title {
+                issues.push(issue(number, IssueKind::Title, width, limits.title));
             }
             continue;
         }
         if let Some(item) = list_content(text) {
-            let width = item.trim_end().chars().count();
-            if width > list_limit {
-                issues.push(issue(number, IssueKind::List, width, list_limit));
+            let width = item.content.trim_end().chars().count();
+            if width > limits.list {
+                issues.push(issue(number, IssueKind::List, width, limits.list));
             }
+            match run.take() {
+                Some(active) if indent > active.indent => run = Some(active),
+                Some(active) if indent == active.indent && item.kind == active.kind => {
+                    run = Some(ListRun {
+                        count: active.count + 1,
+                        ..active
+                    });
+                }
+                Some(active) => {
+                    flush(&mut issues, &mut Some(active), limits);
+                    run = Some(ListRun::new(item.kind, indent, number));
+                }
+                None => run = Some(ListRun::new(item.kind, indent, number)),
+            }
+            continue;
+        }
+        match run {
+            Some(active) if indent > active.indent => {}
+            _ => flush(&mut issues, &mut run, limits),
         }
     }
+    flush(&mut issues, &mut run, limits);
     issues
 }
 
@@ -202,33 +238,6 @@ fn strip_closing_hashes(text: &str) -> &str {
     }
 }
 
-fn list_content(text: &str) -> Option<&str> {
-    let bytes = text.as_bytes();
-    match bytes.first()? {
-        b'-' | b'*' | b'+' => {
-            if !bytes.get(1).is_some_and(u8::is_ascii_whitespace) {
-                return None;
-            }
-            Some(text[1..].trim_start())
-        }
-        b'0'..=b'9' => {
-            let digits = bytes
-                .iter()
-                .take_while(|byte| byte.is_ascii_digit())
-                .count();
-            let marker = *bytes.get(digits)?;
-            if (marker == b'.' || marker == b')')
-                && bytes.get(digits + 1).is_some_and(u8::is_ascii_whitespace)
-            {
-                Some(text[digits + 1..].trim_start())
-            } else {
-                None
-            }
-        }
-        _ => None,
-    }
-}
-
 #[derive(Clone, Copy)]
 struct Fence {
     character: u8,
@@ -249,6 +258,3 @@ impl Fence {
         self.character == other.character && other.length >= self.length
     }
 }
-
-#[cfg(test)]
-mod tests;

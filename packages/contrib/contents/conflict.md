@@ -6,15 +6,18 @@ Resolve every conflict before staging, and never run the final commit.
 
 ## Conflict Resolution
 
-1. Read both sides of each conflict; surrounding code shows what each change protects.
+1. Read both sides of each conflict; surrounding code shows what each
+   change protects.
 2. Keep both behaviors working, and re-read callers before deleting either side.
 3. Never delete a marker or a hunk without understanding why it existed.
 4. Stage only the files you resolved, then inspect `git diff --cached`.
-5. Re-run the review gate in [verify.md](verify.md) and fix failures before handoff.
+5. Re-run the review gate in [verify.md](verify.md) and fix failures
+   before handoff.
 
 ## Lockfile Conflicts
 
-1. Never read or merge lockfile conflict markers; `pnpm-lock.yaml` and `Cargo.lock` are generated.
+1. Never read or merge lockfile conflict markers;
+   `pnpm-lock.yaml` and `Cargo.lock` are generated.
 2. Keep the manifest resolution, then take either side or delete the lockfile.
 3. Regenerate it with `pnpm install` or `cargo generate-lockfile`.
 4. Stage the regenerated lockfile only after the command succeeds.

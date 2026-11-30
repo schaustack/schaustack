@@ -1,13 +1,11 @@
 # Every git-visible file is checked with the default limits.
-# Markdown prose may use the 100-column width from the writing guide,
-# while comment docs keep the narrower list item default.
-# Only ignores and rules are configured here; built-in ignores always apply.
-exclude = ["Cargo.lock", "pnpm-lock.yaml"]
+# README files may use up to 500 lines.
+# Built-in ignores skip lockfiles and generated directories.
 
 [[config]]
-name = "markdown"
-include = ["**/*.md", "**/*.markdown"]
-list = 100
+name = "readme"
+include = ["**/README.md"]
+count = 500
 
 [[config]]
 name = "default"

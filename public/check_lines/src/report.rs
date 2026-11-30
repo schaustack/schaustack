@@ -8,6 +8,8 @@ pub enum IssueKind {
     Count,
     Title,
     List,
+    OrderedListCount,
+    UnorderedListCount,
 }
 
 impl IssueKind {
@@ -17,6 +19,8 @@ impl IssueKind {
             Self::Count => "count",
             Self::Title => "title",
             Self::List => "list",
+            Self::OrderedListCount => "ordered list count",
+            Self::UnorderedListCount => "unordered list count",
         }
     }
 }

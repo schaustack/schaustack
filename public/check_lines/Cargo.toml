@@ -1,6 +1,6 @@
 [package]
 name = "check_lines"
-description = "Check line, title, and list widths plus file line counts from .lines.toml."
+description = "Check line, title, and list widths, list counts, and file lines from .lines.toml."
 version = "0.0.0"
 edition = { workspace = true }
 

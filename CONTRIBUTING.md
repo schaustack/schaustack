@@ -14,9 +14,11 @@ The agent loads the guides it needs from [index.md](packages/contrib/contents/in
 so your own time goes to review and direction.
 That split keeps the process cheap without hiding decisions from you.
 
-1. Open the repository in a tool that loads [AGENTS.md](AGENTS.md) from repository root.
+1. Open the repository in a tool that loads [AGENTS.md](AGENTS.md) from
+   repository root.
 2. Give one scoped task per session, with a clear goal and acceptance criteria.
-3. Skim [ai.md](packages/contrib/contents/ai.md) for practices that get good results.
+3. Skim [ai.md](packages/contrib/contents/ai.md) for practices that get
+   good results.
 4. Review `git diff` yourself; do not trust a summary alone.
 5. Stage reviewed files with `git add`, or stage everything with `git add -A`.
 6. Run `git commit -F .commit` once the staged diff looks right.

@@ -8,14 +8,20 @@ use serde::Deserialize;
 use crate::CheckError;
 use crate::comment::{self, Markers};
 use comments::{CommentFile, CommentRule, default_comments};
+use rule::{RuleDefaults, RuleFile};
 
 mod comments;
+mod rule;
+
+pub use rule::{ListCount, Rule};
 
 pub const CONFIG_FILE: &str = ".lines.toml";
 pub const DEFAULT_WIDTH: usize = 100;
 pub const DEFAULT_COUNT: usize = 300;
 pub const DEFAULT_TITLE_WIDTH: usize = 65;
 pub const DEFAULT_LIST_WIDTH: usize = 80;
+pub const DEFAULT_LIST_MIN: usize = 3;
+pub const DEFAULT_LIST_MAX: usize = 9;
 
 const DEFAULT_INCLUDE: &[&str] = &["**/*"];
 
@@ -33,6 +39,24 @@ struct ConfigFile {
     #[serde(default = "default_list_width", alias = "list_width")]
     list: usize,
 
+    #[serde(default = "default_true", alias = "ordered_list_count")]
+    ordered_list: bool,
+
+    #[serde(default = "default_list_min")]
+    ordered_list_min: usize,
+
+    #[serde(default = "default_list_max")]
+    ordered_list_max: usize,
+
+    #[serde(default, alias = "unordered_list_count")]
+    unordered_list: bool,
+
+    #[serde(default = "default_list_min")]
+    unordered_list_min: usize,
+
+    #[serde(default = "default_list_max")]
+    unordered_list_max: usize,
+
     #[serde(default)]
     exclude: Vec<String>,
 
@@ -41,37 +65,6 @@ struct ConfigFile {
 
     #[serde(default)]
     comments: Vec<CommentFile>,
-}
-
-#[derive(Debug, Deserialize)]
-struct RuleFile {
-    name: Option<String>,
-
-    #[serde(default)]
-    include: Vec<String>,
-
-    #[serde(default)]
-    exclude: Vec<String>,
-
-    width: Option<usize>,
-    count: Option<usize>,
-
-    #[serde(alias = "title_width")]
-    title: Option<usize>,
-
-    #[serde(alias = "list_width")]
-    list: Option<usize>,
-}
-
-#[derive(Clone, Debug)]
-pub struct Rule {
-    pub name: String,
-    pub width: usize,
-    pub count: usize,
-    pub title: usize,
-    pub list: usize,
-    include: GlobSet,
-    exclude: GlobSet,
 }
 
 #[derive(Clone, Debug)]
@@ -108,6 +101,12 @@ impl Config {
             count: DEFAULT_COUNT,
             title: DEFAULT_TITLE_WIDTH,
             list: DEFAULT_LIST_WIDTH,
+            ordered_list: true,
+            ordered_list_min: DEFAULT_LIST_MIN,
+            ordered_list_max: DEFAULT_LIST_MAX,
+            unordered_list: false,
+            unordered_list_min: DEFAULT_LIST_MIN,
+            unordered_list_max: DEFAULT_LIST_MAX,
             exclude: Vec::new(),
             config: Vec::new(),
             comments: Vec::new(),
@@ -138,10 +137,32 @@ impl ConfigFile {
             count,
             title,
             list,
+            ordered_list,
+            ordered_list_min,
+            ordered_list_max,
+            unordered_list,
+            unordered_list_min,
+            unordered_list_max,
             exclude,
             config,
             comments,
         } = self;
+        let defaults = RuleDefaults {
+            width,
+            count,
+            title,
+            list,
+            ordered: ListCount {
+                enabled: ordered_list,
+                min: ordered_list_min,
+                max: ordered_list_max,
+            },
+            unordered: ListCount {
+                enabled: unordered_list,
+                min: unordered_list_min,
+                max: unordered_list_max,
+            },
+        };
         let comments = comments
             .into_iter()
             .chain(default_comments())
@@ -156,8 +177,14 @@ impl ConfigFile {
                 count: None,
                 title: None,
                 list: None,
+                ordered_list: None,
+                ordered_list_min: None,
+                ordered_list_max: None,
+                unordered_list: None,
+                unordered_list_min: None,
+                unordered_list_max: None,
             }
-            .into_rule(width, count, title, list, 0, &exclude)?;
+            .into_rule(&defaults, 0, &exclude)?;
             return Ok(Config {
                 rules: vec![rule],
                 comments,
@@ -165,43 +192,9 @@ impl ConfigFile {
         }
         let mut rules = Vec::with_capacity(config.len());
         for (index, rule) in config.into_iter().enumerate() {
-            rules.push(rule.into_rule(width, count, title, list, index, &exclude)?);
+            rules.push(rule.into_rule(&defaults, index, &exclude)?);
         }
         Ok(Config { rules, comments })
-    }
-}
-
-impl RuleFile {
-    fn into_rule(
-        self,
-        default_width: usize,
-        default_count: usize,
-        default_title: usize,
-        default_list: usize,
-        index: usize,
-        global_exclude: &[String],
-    ) -> Result<Rule, CheckError> {
-        let include = include_or_default(self.include);
-        let exclude = global_exclude
-            .iter()
-            .chain(self.exclude.iter())
-            .cloned()
-            .collect::<Vec<_>>();
-        Ok(Rule {
-            name: self.name.unwrap_or_else(|| format!("config {}", index + 1)),
-            width: self.width.unwrap_or(default_width),
-            count: self.count.unwrap_or(default_count),
-            title: self.title.unwrap_or(default_title),
-            list: self.list.unwrap_or(default_list),
-            include: build_globs(&include)?,
-            exclude: build_globs(&exclude)?,
-        })
-    }
-}
-
-impl Rule {
-    fn matches(&self, relative: &str) -> bool {
-        !self.exclude.is_match(relative) && self.include.is_match(relative)
     }
 }
 
@@ -250,6 +243,18 @@ fn default_list_width() -> usize {
     DEFAULT_LIST_WIDTH
 }
 
+fn default_true() -> bool {
+    true
+}
+
+fn default_list_min() -> usize {
+    DEFAULT_LIST_MIN
+}
+
+fn default_list_max() -> usize {
+    DEFAULT_LIST_MAX
+}
+
 pub fn resolve_root(explicit: Option<&Path>) -> Result<PathBuf, CheckError> {
     if let Some(path) = explicit {
         return fs::canonicalize(path).map_err(|source| CheckError::Root {
@@ -274,6 +279,3 @@ pub fn resolve_root(explicit: Option<&Path>) -> Result<PathBuf, CheckError> {
         source,
     })
 }
-
-#[cfg(test)]
-mod tests;

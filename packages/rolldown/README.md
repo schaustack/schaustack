@@ -70,7 +70,8 @@ resolve during the build. Set `tsconfig` to a path or `false` to change it.
 ## Options
 
 - `packageJson`: parsed manifest or a path; defaults to `<root>/package.json`.
-- `root`: package root for entry and manifest resolution; defaults to `process.cwd()`.
+- `root`: package root for entry and manifest resolution;
+  defaults to `process.cwd()`.
 - `lib`: library entries that emit ESM, CommonJS, and declarations.
 - `bin`: command entries that emit one format.
 - `outDir`: output directory; defaults to `out`.
@@ -81,7 +82,8 @@ resolve during the build. Set `tsconfig` to a path or `false` to change it.
 - `dts`: declaration options, or `false` to skip declaration output.
 - `external`: extra external matchers.
 - `plugins`: plugins for the JavaScript builds.
-- `inputOptions` and `outputOptions`: advanced Rolldown options merged into every build.
+- `inputOptions` and `outputOptions`: advanced Rolldown options merged into
+  every build.
 
 ## Building
 

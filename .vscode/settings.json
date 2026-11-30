@@ -34,6 +34,7 @@
   // Code spell check (requires extension).
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
   "cSpell.words": [
+    "bundleable",
     "cdylib",
     "clippy",
     "deque",
@@ -51,6 +52,7 @@
     "serde",
     "smol",
     "strikethrough",
+    "subpaths",
     "thiserror",
     "unbuilt",
     "vitest"
