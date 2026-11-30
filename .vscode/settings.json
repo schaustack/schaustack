@@ -12,6 +12,9 @@
   // Output files visualization.
   "editor.wordWrapColumn": 100,
   "[markdown]": { "editor.wordWrap": "wordWrapColumn" },
+  "[javascript]": { "editor.wordWrap": "wordWrapColumn" },
+  "[jsonc]": { "editor.wordWrap": "wordWrapColumn" },
+  "[json]": { "editor.wordWrap": "wordWrapColumn" },
   "files.associations": {
     ".commit": "markdown",
     "*.map": "jsonc"
@@ -30,5 +33,14 @@
 
   // Code spell check (requires extension).
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
-  "cSpell.words": ["clippy", "oneline", "peekable", "schau", "schaustack"]
+  "cSpell.words": [
+    "clippy",
+    "oneline",
+    "peekable",
+    "println",
+    "rrggbb",
+    "schau",
+    "schaustack",
+    "strikethrough"
+  ]
 }

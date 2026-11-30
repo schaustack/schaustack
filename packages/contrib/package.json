@@ -1,6 +1,7 @@
 {
   "name": "@schaustack/contrib",
   "version": "0.0.0",
+  "description": "Contributor guides for SchauStack.",
   "type": "module",
   "publishConfig": {
     "access": "public"

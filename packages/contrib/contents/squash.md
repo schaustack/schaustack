@@ -6,7 +6,7 @@ Squash fuses the changes in scope into one commit, as if authored in a single pa
 Every squash stops before the final commit:
 resolve conflicts, stage the result, write `.commit`, and let the user commit.
 
-## Scope
+## Squash Scope
 
 1. List the commits in scope with `git log --oneline <range>`.
 2. Read the messages and diffs; titles alone hide behavior changes.
@@ -28,7 +28,7 @@ Record the current head and the base commit,
 then tell the user to run `git reset --soft <base>` before `git commit -F .commit`.
 Never reset published history.
 
-## Handoff
+## Squash Handoff
 
 1. Leave the staged tree free of unresolved paths.
 2. Inspect `git status` and `git diff --cached` for conflict markers and stray files.

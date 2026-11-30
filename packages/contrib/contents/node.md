@@ -2,29 +2,57 @@
 
 Read this before touching pnpm packages, manifests, or Node tooling.
 The repository is a pnpm workspace that publishes public packages beside Rust crates.
+The rules below keep package manifests, TypeScript settings, and builds consistent.
 
-## Layout
+## Package Layout
 
 1. `packages/xxx` publishes as `@schaustack/xxx`.
 2. `public/xxx-xx` publishes as `xxx-xx`.
 3. Every package except the workspace root is public and sets `publishConfig.access` to `public`.
 4. A `public/xxx_xx` Rust crate may ship a Node binding named `xxx-xx` beside it.
 
-## Builds
+## Code Style
+
+Inline the body of an `if` or `for` when it is a single statement and fits within the line width.
+The inline form keeps short branches visually attached to their condition.
+Add braces when the inline form would exceed the line width.
+Use braces as well when the body needs more than one statement.
+
+Name global constants in camelCase, even when they are module-level values.
+Uppercase snake case is not used for these bindings.
+Use a descriptive name that matches the value's role rather than its type.
+Keep the same naming rule for exported and private constants.
+
+Prefer `type` over `interface` when either can express the same shape.
+Use `interface` only when declaration merging or extension behavior requires it.
+Keep the choice consistent within a file.
+Review neighboring declarations before introducing the other form.
+
+## TypeScript Configuration
+
+Map `@/*` to `./src/*` in every TypeScript `tsconfig.json`.
+The alias gives source imports a stable prefix as the package grows.
+Keep the mapping in the package tsconfig rather than the workspace root.
+Use the latest stable TypeScript release.
+Treat the alias as the source root for type checking and editor resolution.
+
+## Build Output
 
 1. Build node packages with Rolldown.
 2. Emit ESM, CommonJS, and declarations, each with source maps.
 3. Write build output to `out`, never `dist`.
 
-## Manifests
+## Package Manifests
 
 1. Set `"type": "module"` on every package.
 2. Omit Node and pnpm version fields; the workspace uses the caller's toolchain.
-3. Add a dependency to a catalog only when more than one package needs it.
-4. A cataloged dependency is referenced as `catalog:dep`, `catalog:dev`, or `catalog:peer`.
-5. Keep a dependency used by a single package in that package's manifest.
+3. Expose entry points only through `exports`; omit `main`, `module`, and `types`.
+4. Add a dependency to a catalog only when more than one package needs it.
+5. A cataloged dependency is referenced as `catalog:dep`, `catalog:dev`, or `catalog:peer`.
+6. Keep a dependency used by a single package in that package's manifest.
+7. Prefer the latest stable compatible version for every dependency.
 
-## Checks
+## Required Checks
 
 1. Run `pnpm fmt:node` to write formatting and `pnpm review:node` to check it.
 2. Oxfmt handles node, Markdown, YAML, TOML, and editor config.

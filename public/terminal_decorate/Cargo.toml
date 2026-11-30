@@ -1,5 +1,5 @@
 [package]
 name = "terminal_decorate"
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
+description = "Chainable ANSI styling for terminal text in Rust."
+version = "0.0.0"
+edition = { workspace = true }

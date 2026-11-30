@@ -4,7 +4,7 @@ Read this when a task touches editor configuration.
 The repository shares VS Code settings only, and agents leave editor preferences to humans.
 Both rules keep the workspace predictable across different machines and tools.
 
-## Policy
+## Editor Policy
 
 Only VS Code configuration is shared with the repository.
 Local settings for other editors stay ignored,
@@ -20,7 +20,7 @@ and spell-check words, so every contributor sees the same editor behavior.
 They describe intent for humans, not requirements for agents,
 and changing them is a human decision.
 
-## Ownership
+## Configuration Ownership
 
 Editor configuration shapes the human experience of the codebase, not program behavior.
 Humans tune formatting rulers, spell-check words, and extension recommendations to their workflow.

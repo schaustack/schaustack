@@ -8,7 +8,7 @@ Links below are relative to this directory.
 ## Layout and Tooling
 
 - Node and pnpm packages: [node.md](node.md).
-- Rust and Cargo crates: [rust.md](rust.md).
+- Cargo workspace and manifests: [cargo.md](cargo.md).
 
 ## Source, Verification, and Git
 

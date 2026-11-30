@@ -2,10 +2,11 @@
 
 Read this before writing any commit message, including a merge or squash message.
 Produce exactly one message for the pending change and write it to `.commit`.
+Produce it by default after any file-changing task, even when the user did not ask for a commit.
 The staging and handoff rules live in [commit.md](commit.md);
 the user reviews the file and runs `git commit -F .commit` themselves.
 
-## Format
+## Message Format
 
 1. Open with a title shaped like `feat(scope): summary`.
 2. Use lowercase throughout the title, including language and tool names.
@@ -28,12 +29,12 @@ docs(contrib): contributor guide system
 
 No shared rules existed, so each contributor invented a private process for the same work.
 
-## Routing
+## Lazy Routing
 
 A small always-loaded entry keeps context cheap while scenario guides stay atomic.
 ```
 
-## Content
+## Message Content
 
 Lead with why: state the problem that forced the change,
 why the previous state was inadequate, and what happens if nothing changes.
@@ -44,16 +45,18 @@ so timidity costs more than error.
 Skip trivia such as spelling-rule or formatting-only tweaks;
 they add noise without explaining intent.
 
-## Variants
+## Message Variants
 
 A merge commit keeps this structure but changes the title type and list order;
 [merge.md](merge.md) describes the differences.
 A squash message keeps this structure unchanged;
 [squash.md](squash.md) describes how to fuse the intent.
 
-## Inspection
+## Diff Inspection
 
 1. Run `git status` and `git diff` to find every change, including manual edits outside session.
 2. Read changed files when the diff does not reveal intent.
 3. Fold manual edits into the message with an inferred purpose.
 4. Avoid any command that commits or alters repository state while preparing the message.
+5. Replace a message left by another session with one derived from the current diff.
+6. Update a message this session wrote when the diff changes.

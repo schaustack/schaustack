@@ -6,7 +6,7 @@ Merge the named branch into the current branch, never the reverse.
 Every merge stops before the final commit:
 resolve conflicts, stage the result, write `.commit`, and let the user commit.
 
-## Planning
+## Merge Planning
 
 1. Identify the current branch and the branch the user named.
 2. Require a clean working tree; ask the user to commit or stash unrelated changes.
@@ -38,7 +38,7 @@ Write a new message in the [commit-message.md](commit-message.md) shape, with th
 4. Keep the motivation paragraph, then explain only the important commits under `##`.
 5. State how conflicts were resolved when the resolution changed behavior or design.
 
-## Handoff
+## Merge Handoff
 
 1. Leave the resolved merge staged and the working tree free of unresolved paths.
 2. Inspect `git status` and `git diff --cached` for conflict markers and stray files.

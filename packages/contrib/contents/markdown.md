@@ -5,7 +5,7 @@ They apply to markdown only, not to TypeScript or Rust source.
 Commit messages follow [commit-message.md](commit-message.md),
 which overrides the wrapping rules here so each paragraph stays on one line.
 
-## Lines
+## Line Breaks
 
 1. Keep lines within 100 characters, counting markdown syntax and links.
 2. Break after a sentence, and after a semicolon inside a long sentence.
@@ -16,17 +16,18 @@ which overrides the wrapping rules here so each paragraph stays on one line.
 
 ## Paragraphs
 
-1. Aim for three to nine lines per paragraph.
-2. Split when a paragraph starts a second idea.
-3. Prefer short, direct sentences over long subordinate clauses.
-4. Let the paragraph end where the thought ends, not at a fixed line count.
+1. Aim for at least three lines per paragraph, up to about nine.
+2. Avoid a paragraph shorter than three lines or one with only a single sentence.
+3. Split when a paragraph starts a second idea.
+4. Prefer short, direct sentences over long subordinate clauses.
+5. Let the paragraph end where the thought ends, not at a fixed line count.
 
 ## Headings
 
 1. Use one `#` title at the top of every document.
 2. Continue with `##`, and avoid levels deeper than `###`.
-3. Keep headings long enough to mean something, short enough to scan.
-4. Prefer specific nouns over abstract labels such as `Overview` or `Notes`.
+3. Keep a heading concise while still naming the content it covers.
+4. Avoid one-word labels that could fit many sections; prefer a concrete noun phrase.
 
 ## Lists
 

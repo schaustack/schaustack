@@ -1,6 +1,18 @@
 import { applyStyle, bg, byte, fg, rgbValue, type Style } from "./ansi.ts"
 
-/** ANSI styling for terminal text, built by chaining style properties. */
+/**
+ * ANSI styling for terminal text, built by chaining style properties.
+ *
+ * Each getter or method returns a new handle instead of mutating the current
+ * one, so a base value can be reused for separate chains. Rendering happens
+ * when the handle is coerced to a string through `toString()`, a template
+ * literal, or `String()`.
+ *
+ * Wrapped text can reset a style that the handle already opened.
+ * The handle then adds the opening sequence again after the reset.
+ * Nested output therefore keeps its outer style without leaking it elsewhere.
+ * The handle itself stays immutable, so replaying never changes the style list.
+ */
 export class Decorate {
   #text: string
   #styles: readonly Style[]
@@ -211,9 +223,7 @@ export class Decorate {
   toString(): string {
     let rendered = this.#text
 
-    for (const style of this.#styles) {
-      rendered = applyStyle(rendered, style)
-    }
+    for (const style of this.#styles) rendered = applyStyle(rendered, style)
 
     return rendered
   }
@@ -224,9 +234,20 @@ export class Decorate {
 }
 
 /**
- * Starts a chain of ANSI styles without writing `new Decorate(...)`.
+ * Starts a style chain for a string without constructing `Decorate` directly.
+ *
+ * Styles apply in the order they were added, with later styles nested inside
+ * earlier ones. Coercing the returned handle to a string applies the chain
+ * from the inside out. The factory only wraps the text, so it does not inspect
+ * or validate the string before styles are added.
+ *
+ * Invalid color arguments throw `RangeError` when the color method is called.
+ * Text itself is not validated or escaped, so callers should pass content that
+ * is already safe for the terminal. The factory exists to avoid repeating
+ * `new Decorate(...)` at each call site.
+ *
  * @param {string} text Text to style.
- * @returns {Decorate} A decorate handle that renders when coerced to a string.
+ * @returns {Decorate} Handle that renders when coerced to a string.
  */
 export function decorate(text: string): Decorate {
   return new Decorate(text)

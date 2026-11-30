@@ -6,7 +6,7 @@ so your job is to scope the work, supply context, and judge the result.
 Treat the agent as a fast collaborator, not an oracle:
 good delegation and careful review matter more than long prompts.
 
-## Delegate
+## Delegating Work
 
 1. Give one scoped task per session with a clear goal and acceptance criteria.
 2. Share context the agent cannot infer: links, failing output, prior decisions.
@@ -15,9 +15,11 @@ good delegation and careful review matter more than long prompts.
 5. Let the agent ask questions; a precise answer is cheaper than a guess.
 6. Prefer a subtask for a narrow follow-up, then resume the main task.
 
-A narrow follow-up fits a subtask; [subtask.md](subtask.md) covers when to split and how to resume.
+A narrow follow-up fits a subtask because it keeps the main context intact.
+[subtask.md](subtask.md) covers when to split the work and how to resume.
+Use it for a single detail rather than for a change that needs the whole picture.
 
-## Review
+## Reviewing Results
 
 1. Read `git diff` before trusting any summary.
 2. Require tests or lint when they exist; reject unverified claims.
@@ -25,7 +27,7 @@ A narrow follow-up fits a subtask; [subtask.md](subtask.md) covers when to split
 4. Review `.commit` wording, stage files, then run `git commit -F .commit` yourself.
 5. Keep commits small enough to review in one sitting.
 
-## Recover
+## Recovering Direction
 
 1. Interrupt early when direction drifts; early correction is cheap.
 2. Revert with git rather than asking for a counter-edit over a bad change.
