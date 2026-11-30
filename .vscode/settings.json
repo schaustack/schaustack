@@ -26,5 +26,5 @@
 
   // Code spell check (requires extension).
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
-  "cSpell.words": ["oneline", "schau", "schaustack"]
+  "cSpell.words": ["oneline", "peekable", "schau", "schaustack"]
 }

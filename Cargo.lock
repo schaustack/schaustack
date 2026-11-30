@@ -9,3 +9,7 @@ version = "0.0.0"
 [[package]]
 name = "schaustack_net"
 version = "0.0.0"
+
+[[package]]
+name = "terminal_decorate"
+version = "0.0.0"
