@@ -5,6 +5,7 @@ use std::process::Command;
 use ignore::WalkBuilder;
 
 use crate::CheckError;
+use crate::comment::Markers;
 use crate::config::{Config, Rule};
 use crate::directive;
 use crate::report::{FileReport, Issue, IssueKind};
@@ -26,6 +27,9 @@ pub(crate) struct Candidate {
     rule: String,
     width: usize,
     count: usize,
+    title: usize,
+    list: usize,
+    markers: Markers,
 }
 
 /// Collects every git-visible file and applies the configured rules.
@@ -54,7 +58,8 @@ fn collect_git(root: &Path, files: &[PathBuf], config: &Config, candidates: &mut
             continue;
         }
         if let Some(rule) = config.rule_for(&relative) {
-            candidates.push(candidate(path, relative, rule));
+            let markers = config.markers_for(&relative);
+            candidates.push(candidate(path, relative, rule, markers));
         }
     }
 }
@@ -96,19 +101,23 @@ fn collect_walk(
             continue;
         }
         if let Some(rule) = config.rule_for(&relative) {
-            candidates.push(candidate(path.to_path_buf(), relative, rule));
+            let markers = config.markers_for(&relative);
+            candidates.push(candidate(path.to_path_buf(), relative, rule, markers));
         }
     }
     Ok(())
 }
 
-fn candidate(path: PathBuf, relative: String, rule: &Rule) -> Candidate {
+fn candidate(path: PathBuf, relative: String, rule: &Rule, markers: Markers) -> Candidate {
     Candidate {
         path,
         relative,
         rule: rule.name.clone(),
         width: rule.width,
         count: rule.count,
+        title: rule.title,
+        list: rule.list,
+        markers,
     }
 }
 
@@ -144,11 +153,15 @@ fn git_files(root: &Path) -> Option<Vec<PathBuf>> {
 pub(crate) fn check(candidate: Candidate) -> Result<FileReport, CheckError> {
     let path = candidate.path;
     let source = fs::read_to_string(&path).map_err(|source| CheckError::Read { path, source })?;
-    let (width_limit, count_limit) = directive::limits(
+    let limits = directive::limits(
         &source,
-        &candidate.relative,
-        candidate.width,
-        candidate.count,
+        &candidate.markers,
+        directive::Limits {
+            width: candidate.width,
+            count: candidate.count,
+            title: candidate.title,
+            list: candidate.list,
+        },
     );
     let mut issues = Vec::new();
     let mut lines = 0u32;
@@ -157,30 +170,38 @@ pub(crate) fn check(candidate: Candidate) -> Result<FileReport, CheckError> {
         lines += 1;
         let width = line.chars().count() as u32;
         max_width = max_width.max(width);
-        if width > width_limit as u32 {
+        if width > limits.width as u32 {
             issues.push(Issue {
                 line: Some(index as u32 + 1),
                 kind: IssueKind::Width,
                 actual: width,
-                limit: width_limit as u32,
+                limit: limits.width as u32,
             });
         }
     }
-    if lines > count_limit as u32 {
+    issues.extend(crate::doc::issues(
+        &source,
+        &candidate.relative,
+        &candidate.markers,
+        limits.title,
+        limits.list,
+    ));
+    if lines > limits.count as u32 {
         issues.push(Issue {
             line: None,
             kind: IssueKind::Count,
             actual: lines,
-            limit: count_limit as u32,
+            limit: limits.count as u32,
         });
     }
+    issues.sort_by_key(|issue| issue.line.unwrap_or(u32::MAX));
     Ok(FileReport {
         path: candidate.relative,
         rule: candidate.rule,
         lines,
         max_width,
-        width_limit: width_limit as u32,
-        count_limit: count_limit as u32,
+        width_limit: limits.width as u32,
+        count_limit: limits.count as u32,
         issues,
     })
 }

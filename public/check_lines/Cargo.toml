@@ -1,6 +1,6 @@
 [package]
 name = "check_lines"
-description = "Check source file line width and line count from a .lines.toml config."
+description = "Check line, title, and list widths plus file line counts from .lines.toml."
 version = "0.0.0"
 edition = { workspace = true }
 

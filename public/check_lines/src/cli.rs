@@ -34,7 +34,7 @@ pub fn run_cli(args: impl IntoIterator<Item = OsString>) -> u8 {
 #[derive(Debug, Parser)]
 #[command(
     name = "check-lines",
-    about = "Check source file line width and line count from .lines.toml.",
+    about = "Check line, title, and list widths plus file line counts from .lines.toml.",
     version
 )]
 struct Args {

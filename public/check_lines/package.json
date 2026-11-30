@@ -1,7 +1,7 @@
 {
   "name": "check-lines",
   "version": "0.0.0",
-  "description": "Check source file line width and line count from a .lines.toml config.",
+  "description": "Check line, title, and list widths plus file line counts from .lines.toml.",
   "bin": {
     "check-lines": "./bin/check-lines.js"
   },

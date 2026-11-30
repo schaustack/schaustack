@@ -1,3 +1,14 @@
 # Every git-visible file is checked with the default limits.
-# Only ignores are configured here; built-in ignores always apply.
+# Markdown prose may use the 100-column width from the writing guide,
+# while comment docs keep the narrower list item default.
+# Only ignores and rules are configured here; built-in ignores always apply.
 exclude = ["Cargo.lock", "pnpm-lock.yaml"]
+
+[[config]]
+name = "markdown"
+include = ["**/*.md", "**/*.markdown"]
+list = 100
+
+[[config]]
+name = "default"
+include = ["**/*"]

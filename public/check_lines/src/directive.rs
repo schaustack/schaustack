@@ -1,55 +1,26 @@
+use crate::comment::Markers;
+
 const WIDTH_KEY: &str = "width:";
 const COUNT_KEY: &str = "count:";
+const TITLE_KEY: &str = "title:";
+const LIST_KEY: &str = "list:";
 
-#[derive(Clone, Copy)]
-struct CommentSyntax {
-    line: Option<&'static str>,
-    block: Option<(&'static str, &'static str)>,
-}
-
-impl CommentSyntax {
-    fn for_path(path: &str) -> Option<Self> {
-        let extension = path.rsplit_once('.')?.1.to_ascii_lowercase();
-        let block_c = Some(("/*", "*/"));
-        match extension.as_str() {
-            "rs" | "js" | "jsx" | "ts" | "tsx" | "mjs" | "cjs" | "java" | "go" | "swift" | "kt"
-            | "kts" | "c" | "h" | "cc" | "cpp" | "hpp" | "cs" | "php" => Some(Self {
-                line: Some("//"),
-                block: block_c,
-            }),
-            "py" | "sh" | "bash" | "ps1" | "rb" | "yaml" | "yml" | "toml" => Some(Self {
-                line: Some("#"),
-                block: None,
-            }),
-            "html" | "htm" | "md" | "markdown" => Some(Self {
-                line: None,
-                block: Some(("<!--", "-->")),
-            }),
-            "css" | "scss" | "less" => Some(Self {
-                line: None,
-                block: block_c,
-            }),
-            _ => None,
-        }
-    }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Limits {
+    pub width: usize,
+    pub count: usize,
+    pub title: usize,
+    pub list: usize,
 }
 
 /// Reads per-file limit overrides from comments in the source text.
 ///
 /// A directive only raises a limit, so a comment cannot make a file stricter
-/// than the matching config. The file extension selects the comment syntax,
-/// so markers inside strings or Markdown code fences are not directives.
-/// Supported forms are `//`, `/* ... */`, `<!-- ... -->`, and `#`.
-pub(crate) fn limits(
-    content: &str,
-    path: &str,
-    mut width: usize,
-    mut count: usize,
-) -> (usize, usize) {
-    let Some(syntax) = CommentSyntax::for_path(path) else {
-        return (width, count);
-    };
-    let mut block: Option<&'static str> = None;
+/// than the matching config. The configured markers decide which comments are
+/// read, so Markdown can ignore comments inside a code fence. Quote tracking
+/// keeps markers inside strings from matching.
+pub(crate) fn limits(content: &str, markers: &Markers, mut limits: Limits) -> Limits {
+    let mut block: Option<&str> = None;
     for line in content.lines() {
         let text = match block {
             Some(end) => {
@@ -58,7 +29,7 @@ pub(crate) fn limits(
                 }
                 line
             }
-            None => match find_comment(line, &syntax) {
+            None => match find_comment(line, markers) {
                 Some((index, Some(end))) => {
                     let text = &line[index..];
                     if !text.contains(end) {
@@ -71,16 +42,22 @@ pub(crate) fn limits(
             },
         };
         if let Some(value) = parse_value(text, WIDTH_KEY) {
-            width = width.max(value);
+            limits.width = limits.width.max(value);
         }
         if let Some(value) = parse_value(text, COUNT_KEY) {
-            count = count.max(value);
+            limits.count = limits.count.max(value);
+        }
+        if let Some(value) = parse_value(text, TITLE_KEY) {
+            limits.title = limits.title.max(value);
+        }
+        if let Some(value) = parse_value(text, LIST_KEY) {
+            limits.list = limits.list.max(value);
         }
     }
-    (width, count)
+    limits
 }
 
-fn find_comment(line: &str, syntax: &CommentSyntax) -> Option<(usize, Option<&'static str>)> {
+fn find_comment<'a>(line: &str, markers: &'a Markers) -> Option<(usize, Option<&'a str>)> {
     let mut quote: Option<char> = None;
     let mut escaped = false;
     for (index, character) in line.char_indices() {
@@ -99,13 +76,17 @@ fn find_comment(line: &str, syntax: &CommentSyntax) -> Option<(usize, Option<&'s
             continue;
         }
         let rest = &line[index..];
-        if syntax.line.is_some_and(|needle| rest.starts_with(needle)) {
+        if markers
+            .lines
+            .iter()
+            .any(|needle| rest.starts_with(needle.as_str()))
+        {
             return Some((index, None));
         }
-        if let Some((open, end)) = syntax.block
-            && rest.starts_with(open)
-        {
-            return Some((index, Some(end)));
+        for (open, end) in &markers.blocks {
+            if rest.starts_with(open.as_str()) {
+                return Some((index, Some(end.as_str())));
+            }
         }
     }
     None
@@ -143,64 +124,110 @@ fn parse_value(text: &str, key: &str) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::limits;
+    use super::{Limits, limits};
+    use crate::comment::Markers;
+
+    fn base() -> Limits {
+        Limits {
+            width: 100,
+            count: 300,
+            title: 65,
+            list: 80,
+        }
+    }
+
+    fn slash() -> Markers {
+        Markers::new(&["//"], &[("/*", "*/")])
+    }
+
+    fn mixed() -> Markers {
+        Markers::new(&["#"], &[("<!--", "-->")])
+    }
 
     #[test]
     fn reads_line_comment_directives() {
         assert_eq!(
-            limits("// width:120 count:500\n", "lib.rs", 100, 300),
-            (120, 500)
+            limits("// width:120 count:500\n", &slash(), base()),
+            Limits {
+                width: 120,
+                count: 500,
+                ..base()
+            }
         );
     }
 
     #[test]
     fn reads_block_comment_directives_across_lines() {
         let source = "/*\nwidth: 140\ncount: 40\n*/\nfn main() {}\n";
-        assert_eq!(limits(source, "lib.rs", 100, 300), (140, 300));
+        assert_eq!(
+            limits(source, &slash(), base()),
+            Limits {
+                width: 140,
+                ..base()
+            }
+        );
     }
 
     #[test]
-    fn reads_html_and_hash_directives() {
+    fn reads_custom_html_and_hash_directives() {
         assert_eq!(
-            limits("<!-- width:110 -->\n", "page.html", 100, 300),
-            (110, 300)
+            limits("<!-- width:110 -->\n", &mixed(), base()),
+            Limits {
+                width: 110,
+                ..base()
+            }
         );
-        assert_eq!(limits("# count: 450\n", "script.py", 100, 300), (100, 450));
+        assert_eq!(
+            limits("# count: 450\n", &mixed(), base()),
+            Limits {
+                count: 450,
+                ..base()
+            }
+        );
+    }
+
+    #[test]
+    fn reads_title_and_list_directives() {
+        assert_eq!(
+            limits("// title: 90 list: 120\n", &slash(), base()),
+            Limits {
+                title: 90,
+                list: 120,
+                ..base()
+            }
+        );
     }
 
     #[test]
     fn ignores_markers_inside_strings() {
         let source = "let a = \"// width:120 count:500\";\nlet b = \"/* width:140 */\";\n";
-        assert_eq!(limits(source, "lib.rs", 100, 300), (100, 300));
+        assert_eq!(limits(source, &slash(), base()), base());
     }
 
     #[test]
     fn ignores_markdown_code_fences() {
         let source = "```rust\n// width:120 count:500\n```\n";
-        assert_eq!(limits(source, "README.md", 100, 300), (100, 300));
+        assert_eq!(limits(source, &Markers::markdown(), base()), base());
     }
 
     #[test]
     fn requires_key_word_boundaries() {
         assert_eq!(
-            limits("// account: 500 max-width: 200\n", "lib.rs", 100, 300),
-            (100, 300)
+            limits("// account: 500 max-width: 200\n", &slash(), base()),
+            base()
         );
     }
 
     #[test]
     fn directives_only_raise_limits() {
         assert_eq!(
-            limits("// width:80 count:20\n", "lib.rs", 100, 300),
-            (100, 300)
+            limits("// width:80 count:20 title:30 list:40\n", &slash(), base()),
+            base()
         );
     }
 
     #[test]
     fn ignores_text_without_a_directive() {
-        assert_eq!(
-            limits("// just a comment\n", "lib.rs", 100, 300),
-            (100, 300)
-        );
+        assert_eq!(limits("// just a comment\n", &slash(), base()), base());
     }
 }

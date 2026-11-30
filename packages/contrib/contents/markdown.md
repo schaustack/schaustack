@@ -26,8 +26,9 @@ which overrides the wrapping rules here so each paragraph stays on one line.
 
 1. Use one `#` title at the top of every document.
 2. Continue with `##`, and avoid levels deeper than `###`.
-3. Keep a heading concise while still naming the content it covers.
-4. Avoid one-word labels that could fit many sections; prefer a concrete noun phrase.
+3. Keep a heading concrete while still naming the content it covers.
+4. Avoid abstract one-word titles that could fit many sections, such as `Routing`;
+   prefer a concrete noun phrase, and let the title run longer when that helps.
 
 ## Lists
 

@@ -1,6 +1,8 @@
 mod cli;
+mod comment;
 mod config;
 mod directive;
+mod doc;
 mod report;
 mod scan;
 

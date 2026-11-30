@@ -1,9 +1,11 @@
 # check_lines
 
-Check source file line width and line count from a `.lines.toml` config.
-The default limit is 100 columns and 300 lines per file.
+Check source file line width, line count, title width, and list item width
+from a `.lines.toml` config.
+The default limits are 100 columns, 300 lines, 65 characters per title,
+and 80 characters per list item.
 Every git-visible file is checked, including JSON, YAML, TOML, and Markdown.
-Both limits are configurable, and a file can raise its own limits with a comment.
+Every limit is configurable, and a file can raise its own limits with a comment.
 The crate ships a Rust command and a napi-rs binding for Node callers.
 
 ## Usage
@@ -34,14 +36,17 @@ size, and configured limit.
 ## Config File
 
 `.lines.toml` lives at the root of the tree to check.
-Top-level `width` and `count` are defaults for every rule.
+Top-level `width`, `count`, `title`, and `list` are defaults for every rule.
 A top-level `exclude` list applies to every file and is usually all you need.
+Optional `[[comments]]` entries configure comment markers; see the next section.
 Each optional `[[config]]` entry may override the limits and add its own
 `include` and `exclude` glob lists. The first matching config wins.
 
 ```toml
 width = 100
 count = 300
+title = 65
+list = 80
 
 exclude = ["**/Cargo.lock", "**/pnpm-lock.yaml"]
 
@@ -50,6 +55,8 @@ name = "generated"
 include = ["**/generated/**"]
 width = 120
 count = 400
+title = 90
+list = 120
 ```
 
 An empty `include` list matches every file, so the default needs no include.
@@ -63,22 +70,83 @@ lockfiles. The built-in skips apply before config rules, so a rule cannot
 re-include them. JSON, YAML, and TOML files are checked like every other file,
 except for those lockfiles.
 
+## Comment Markers
+
+Comment docs need markers before the checker can see headings and list items.
+A `[[comments]]` entry pairs `include` globs with line prefixes and block pairs.
+User entries are read before the built-in defaults,
+so a matching entry extends or overrides a default for the same file type.
+An empty `include` list matches every file,
+and empty marker lists disable comment checking for the matching files.
+
+```toml
+[[comments]]
+include = ["**/*.py"]
+line = ["#"]
+
+[[comments]]
+include = ["**/*.vue"]
+line = ["//"]
+block = [["/*", "*/"], ["<!--", "-->"]]
+```
+
+Built-in markers cover these file types:
+
+1. Rust: line `//` and block `/* ... */`.
+2. Node: the same markers for `js`, `jsx`, `ts`, `tsx`, `mjs`, `cjs`, `mts`, and `cts`.
+3. JSON: line `//` and block `/* ... */` for `json`, `jsonc`, and `json5`.
+4. YAML: line `#` for `yaml` and `yml`.
+5. TOML: line `#`.
+6. Properties: line `#` and `!`.
+7. Ignore files: line `#` for any `.xxxignore` file.
+8. HTML: block `<!-- ... -->` for `html` and `htm`.
+
+Markdown is special and ignores the comment table because it is read directly.
+Other file types have no comment markers until a `[[comments]]` entry adds them.
+
+## Titles and Lists
+
+Markdown files are checked directly for titles and list items.
+A title is any ATX heading from `#` through `######`, so subtitles count too.
+A list item starts with `-`, `*`, `+`, or an ordered marker such as `1.` or `1)`.
+The measured width is the heading or item text without its marker.
+Fenced code blocks are skipped because their contents are examples, not prose.
+
+Other files contribute their comment docs.
+The configured markers are removed first, then the same title and list rules apply.
+Leading line prefixes and block comments from the matching entry are recognized.
+Only a comment at the start of a line is a doc line, so a trailing comment after
+code is ignored.
+In a `#` comment line the marker is removed first,
+so `# # Title` becomes the title `# Title`.
+
+Because comment docs use the same markdown rules,
+a Rust doc comment like the following is checked for both widths:
+
+```rust
+/// # A short title
+/// - a list item that stays within the configured width
+```
+
 ## Per-File Limits
 
 A special file can raise its own limits with a comment directive.
-Use `width:<N>` and `count:<N>` in the same comment.
+Use `width:<N>`, `count:<N>`, `title:<N>`, and `list:<N>` in the same comment.
 Directives only raise limits; they never make a file stricter than its rule.
-The file extension selects the comment syntax, so markers inside strings or
-Markdown code fences are not treated as directives.
+Markdown reads directives from HTML comments only, so markers inside code
+fences are ignored.
+Every other file uses the markers from its matching `[[comments]]` entry,
+while quote tracking keeps markers inside strings from matching.
 
 ```rust
 // width:120 count:500
 ```
 
-These comment forms are recognized:
+These built-in comment forms are recognized:
 
-1. `//` line comments.
-2. `/* ... */` block comments, including multi-line blocks.
+1. `//` line comments, including `///` and `//!`.
+2. `/* ... */` block comments, including `/** ... */`, `/*! ... */`,
+   and multi-line blocks.
 3. `<!-- ... -->` HTML comments.
 4. `#` line comments.
 

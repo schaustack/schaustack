@@ -14,6 +14,8 @@ so they cannot interfere with contributors who use different tools.
 2. Keep `.idea`, `.vs`, `.zed`, and similar local files ignored.
 3. Do not edit `.gitignore` editor entries without an explicit request.
 4. Never add configuration for another editor to shared paths.
+5. Never revert or delete a human edit to shared settings, even when it looks
+   unrelated or auto-added, such as a new spell-check word.
 
 The shared settings pin encoding, line endings, indentation, ruler, formatting,
 and spell-check words, so every contributor sees the same editor behavior.

@@ -45,6 +45,7 @@
     "println",
     "rlib",
     "rrggbb",
+    "rsplit",
     "schau",
     "schaustack",
     "serde",

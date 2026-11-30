@@ -6,6 +6,8 @@ use terminal_decorate::Decorate;
 pub enum IssueKind {
     Width,
     Count,
+    Title,
+    List,
 }
 
 impl IssueKind {
@@ -13,6 +15,8 @@ impl IssueKind {
         match self {
             Self::Width => "width",
             Self::Count => "count",
+            Self::Title => "title",
+            Self::List => "list",
         }
     }
 }
