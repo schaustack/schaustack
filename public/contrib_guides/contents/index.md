@@ -2,6 +2,8 @@
 
 Map of shared scenario to guide.
 Read [invariants.md](invariants.md) first, then load only the entry for the task.
+Read [git.md](git.md) and its scenario guide before any command that changes
+repository state; a request is not permission to act.
 Every guide stays short and covers one situation.
 Workspace-specific guides live in the parent `.contrib` directory and route there.
 

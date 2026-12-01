@@ -7,35 +7,48 @@ Workspace rules and commands live in this file and in `.contrib`.
 ## Read Order
 
 Before reading any generated guide, run `pnpm guides` from the repository root.
-The command rebuilds the local `@schaustack/contrib` CLI and rewrites
-`.contrib/builtin`, so the generated set matches `packages/contrib/contents`.
+The command runs the Rust `contrib-guides` CLI and rewrites `.contrib/builtin`,
+so the generated set matches `public/contrib_guides/contents`.
 Run `pnpm install` first when dependencies or the CLI are missing.
 
 1. Read `.contrib/builtin/invariants.md` for the shared rules.
 2. Read this file for the workspace rules and commands.
-3. Read `.contrib/index.md` and load only the guide for the current task.
+3. Read `.contrib/index.md` and load only the guide for the current task
+   before any command that changes files or repository state.
+
+## Task Completion
+
+1. Finish every task that changes files by writing `.commit`,
+   even when the user did not ask for a commit.
+2. Follow `.contrib/builtin/commit-message.md` for the message format
+   and `.contrib/builtin/commit.md` for the handoff steps.
+3. Never commit, amend, rebase, push, or rewrite history;
+   the user reviews `.commit` and commits.
 
 ## Workspace Rules
 
-1. Never edit `.contrib/builtin`; edit `packages/contrib/contents`.
+1. Never edit `.contrib/builtin`; edit `public/contrib_guides/contents`.
 2. Run `pnpm guides` before reading generated guides, so `builtin` matches source.
-3. Keep generic rules in `packages/contrib/contents` for sharing.
+3. Keep generic rules in `public/contrib_guides/contents` for sharing.
 4. Keep only workspace structure, naming, or command rules in this file.
 5. Treat `.vscode` settings as human-owned and never rewrite them.
 6. Correct a wrong guide in a small commit instead of working around it.
 
 ## Workspace Commands
 
-1. `pnpm guides` rebuilds the guide CLI and refreshes `.contrib/builtin`.
-2. `pnpm fmt` writes Node and Rust formatting across the workspace.
-3. `pnpm review` checks formatting, lint, types, and source line limits.
-4. `pnpm test` builds Node packages, then runs Vitest and Cargo tests.
-5. `pnpm build` builds every child package in dependency order.
-6. `pnpm lines` checks line width and list rules against `.lines.toml`.
+1. `pnpm guides` runs the Rust guide CLI and refreshes `.contrib/builtin`.
+2. `pnpm build:rust` builds every Rust crate so prepare and tools are ready.
+3. `pnpm fmt` writes Node and Rust formatting across the workspace.
+4. `pnpm review` checks formatting, lint, types, and source line limits.
+5. `pnpm test` builds Node packages, then runs Vitest and Cargo tests.
+6. `pnpm build` builds every child package in dependency order.
+7. `pnpm lines` checks line width and list rules against `.lines.toml`.
 
 `pnpm gate` runs `pnpm review`, `pnpm test`, and `pnpm build` in that order.
 Any warning or failed workspace build fails the gate.
 The gate is a process requirement because no git hook enforces it.
+The root `prepare` runs `pnpm build:rust` first, then writes guides,
+then builds the Node packages, so a fresh `pnpm install` needs only Cargo.
 
 1. `pnpm review:node` runs Oxfmt and Oxlint for Node and documentation files.
 2. `pnpm review:rust` runs Rustfmt and Clippy with warnings denied.
@@ -46,7 +59,8 @@ The gate is a process requirement because no git hook enforces it.
 
 ## Guide Changes
 
-1. Add a shared rule under `packages/contrib/contents` and update its `index.md`.
+1. Add a shared rule under `public/contrib_guides/contents`
+   and update its `index.md`.
 2. Add a workspace rule to this file or a focused guide under `.contrib`.
 3. Run `pnpm guides` after a shared change and commit only tracked files.
 4. Keep each shared guide atomic and link across files instead of repeating rules.

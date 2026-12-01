@@ -8,15 +8,15 @@ The split lets the shared set change without overwriting local customizations.
 
 ## Install
 
-1. Add `@schaustack/contrib` to the project dev dependencies.
-2. Add `"prepare": "contrib"` to the root package scripts.
+1. Add `contrib-guides` to the project dev dependencies.
+2. Add `"prepare": "contrib-guides"` to the root package scripts.
 3. Add `.contrib/builtin/` to the project `.gitignore`.
 4. Run `pnpm install` to generate the shared guides.
 5. Commit the bootstrap files and any workspace guides under `.contrib`.
 
 ## Updating
 
-Bump the `@schaustack/contrib` version and run `pnpm install` again.
+Bump the `contrib-guides` version and run `pnpm install` again.
 The prepare script rewrites `.contrib/builtin` and leaves workspace files alone.
 An upgrade also retires unchanged copies from the old flat layout,
 while an edited copy stays in place for review.
@@ -39,6 +39,7 @@ Workspace rules and commands live in this file and in `.contrib`.
 
 Read `.contrib/builtin/invariants.md` first; those rules override every guide.
 Then read `.contrib/index.md` and load only the guide for the current task.
+Finish every file-changing task by writing `.commit`; never commit yourself.
 If `.contrib/builtin` is missing, run `pnpm install`.
 ```
 

@@ -39,6 +39,7 @@
     "cdylib",
     "clippy",
     "deque",
+    "globset",
     "hexdigit",
     "indegree",
     "inlines",

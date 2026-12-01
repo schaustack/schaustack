@@ -10,7 +10,7 @@ Read this before changing repository structure, naming, or root configuration.
 2. `public/*` holds public npm packages and Rust crates named without a scope.
 3. `examples/*` holds private example packages named `@schaustack/example-*`.
 4. `crates/*` holds Rust crates named `schaustack_*`.
-5. `packages/contrib/contents` is the shared guide source for the ecosystem.
+5. `public/contrib_guides/contents` is the shared guide source for the ecosystem.
 6. `.contrib` holds the generated and workspace guide layers.
 
 ## Package and Crate Naming
@@ -48,7 +48,7 @@ Read this before changing repository structure, naming, or root configuration.
 1. `@schaustack/rolldown` provides the package Rolldown configuration.
 2. `@schaustack/vitest` provides the shared Vitest defaults.
 3. `@schaustack/tsconfig` provides the TypeScript templates.
-4. `@schaustack/contrib` writes the shared guide layer.
+4. `contrib-guides` writes the shared guide layer.
 5. `build-pnpm-workspace` builds packages in dependency order.
 6. `check-lines` enforces the line and list limits.
 

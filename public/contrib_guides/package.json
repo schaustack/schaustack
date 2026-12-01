@@ -1,0 +1,29 @@
+{
+  "name": "contrib-guides",
+  "version": "0.0.0",
+  "description": "Write a shared guide system into a workspace.",
+  "bin": {
+    "contrib-guides": "./bin/contrib-guides.js"
+  },
+  "files": [
+    "bin",
+    "out"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "build-pnpm-workspace",
+    "build:self": "napi build --platform --output-dir out --esm --features napi"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "catalog:dev"
+  }
+}

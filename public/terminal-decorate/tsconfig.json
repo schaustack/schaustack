@@ -1,7 +1,0 @@
-{
-  "extends": "@schaustack/tsconfig/lib",
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] }
-  },
-  "include": ["src", "tests", "*.config.ts"]
-}

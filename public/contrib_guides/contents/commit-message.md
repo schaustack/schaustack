@@ -26,7 +26,7 @@ Real messages usually spend more space on reasoning, so this example stays delib
 docs(contrib): contributor guide system
 
 1. docs(contrib): agent entry with lazy routing
-2. docs(contrib): per-scenario guides under packages/contrib/contents
+2. docs(contrib): per-scenario guides under public/contrib_guides/contents
 
 No shared rules existed, so each contributor invented a private process for the same work.
 

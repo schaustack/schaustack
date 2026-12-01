@@ -30,9 +30,6 @@ importers:
 
   .:
     devDependencies:
-      '@schaustack/contrib':
-        specifier: workspace:*
-        version: link:packages/contrib
       '@schaustack/tsconfig':
         specifier: workspace:*
         version: link:packages/tsconfig
@@ -45,6 +42,9 @@ importers:
       check-lines:
         specifier: workspace:*
         version: link:public/check_lines
+      contrib-guides:
+        specifier: workspace:*
+        version: link:public/contrib_guides
       oxfmt:
         specifier: ^0.80.0
         version: 0.80.0
@@ -75,37 +75,6 @@ importers:
       vite-plugin-html-minifier:
         specifier: ^1.0.5
         version: 1.0.5(vite@8.4.0(@types/node@26.6.11)(terser@5.51.4))
-
-  packages/contrib:
-    dependencies:
-      commander:
-        specifier: ^15.0.0
-        version: 15.1.0
-      terminal-decorate:
-        specifier: workspace:*
-        version: link:../../public/terminal-decorate
-    devDependencies:
-      '@schaustack/rolldown':
-        specifier: workspace:*
-        version: link:../rolldown
-      '@schaustack/tsconfig':
-        specifier: workspace:*
-        version: link:../tsconfig
-      '@schaustack/vitest':
-        specifier: workspace:*
-        version: link:../vitest
-      '@types/node':
-        specifier: catalog:dev
-        version: 26.6.11
-      rolldown:
-        specifier: catalog:dev
-        version: 1.3.4
-      typescript:
-        specifier: catalog:dev
-        version: 7.0.2
-      vitest:
-        specifier: catalog:dev
-        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(terser@5.51.4))
 
   packages/rolldown:
     dependencies:
@@ -167,29 +136,11 @@ importers:
         specifier: catalog:dev
         version: 3.11.1(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.11)
 
-  public/terminal-decorate:
+  public/contrib_guides:
     devDependencies:
-      '@schaustack/rolldown':
-        specifier: workspace:*
-        version: link:../../packages/rolldown
-      '@schaustack/tsconfig':
-        specifier: workspace:*
-        version: link:../../packages/tsconfig
-      '@schaustack/vitest':
-        specifier: workspace:*
-        version: link:../../packages/vitest
-      '@types/node':
+      '@napi-rs/cli':
         specifier: catalog:dev
-        version: 26.6.11
-      rolldown:
-        specifier: catalog:dev
-        version: 1.3.4
-      typescript:
-        specifier: catalog:dev
-        version: 7.0.2
-      vitest:
-        specifier: catalog:dev
-        version: 5.1.2(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(terser@5.51.4))
+        version: 3.11.1(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@26.6.11)
 
 packages:
 
@@ -1429,10 +1380,6 @@ packages:
   commander@10.0.1:
     resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
     engines: {node: '>=14'}
-
-  commander@15.1.0:
-    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
-    engines: {node: '>=22.12.0'}
 
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
@@ -2719,8 +2666,6 @@ snapshots:
   colorette@2.0.20: {}
 
   commander@10.0.1: {}
-
-  commander@15.1.0: {}
 
   commander@2.20.3: {}
 
