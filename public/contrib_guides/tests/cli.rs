@@ -35,7 +35,7 @@ fn write_beside_workspace_files(workspace: &Workspace) {
     fs::create_dir_all(workspace.join(".contrib")).expect("create local");
     fs::write(workspace.join(".contrib").join("custom.md"), "custom\n").expect("write custom");
 
-    let status = Command::new(env!("CARGO_BIN_EXE_contrib_guides_cli"))
+    let status = Command::new(env!("CARGO_BIN_EXE_contrib-guides"))
         .current_dir(&workspace.path)
         .status()
         .expect("run cli");
@@ -61,7 +61,7 @@ fn writes_embedded_guides_beside_workspace_files() {
 #[test]
 fn honors_a_custom_outdir() {
     let workspace = Workspace::new();
-    let status = Command::new(env!("CARGO_BIN_EXE_contrib_guides_cli"))
+    let status = Command::new(env!("CARGO_BIN_EXE_contrib-guides"))
         .current_dir(&workspace.path)
         .args(["--outdir", "docs/guides"])
         .status()

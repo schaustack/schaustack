@@ -8,7 +8,7 @@ edition = { workspace = true }
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "build_pnpm_workspace_cli"
+name = "build-pnpm-workspace"
 path = "src/main.rs"
 
 [features]

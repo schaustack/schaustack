@@ -24,6 +24,12 @@ Repository names, commands, and configuration stay in the consuming project.
 
 ## Command
 
+`cargo install contrib_guides` provides the `contrib-guides` command
+(`contrib-guides.exe` on Windows).
+On Windows, Cargo may warn about a PDB output filename collision because the
+hyphenated bin name normalizes to the snake_case lib target name.
+The warning only affects debug symbols and does not change the built binary.
+
 The `contrib-guides` command writes the bundled guides into `.contrib/builtin`
 at the current working directory.
 The location resolves from the caller, so a prepare script at a workspace root

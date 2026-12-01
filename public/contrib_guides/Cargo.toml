@@ -8,7 +8,7 @@ edition = { workspace = true }
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "contrib_guides_cli"
+name = "contrib-guides"
 path = "src/main.rs"
 
 [features]

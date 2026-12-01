@@ -8,7 +8,7 @@ edition = { workspace = true }
 crate-type = ["cdylib", "rlib"]
 
 [[bin]]
-name = "check_lines_cli"
+name = "check-lines"
 path = "src/main.rs"
 
 [features]

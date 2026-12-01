@@ -8,6 +8,12 @@ so both callers share one scheduler.
 
 ## Usage
 
+`cargo install build_pnpm_workspace` provides the `build-pnpm-workspace` command
+(`build-pnpm-workspace.exe` on Windows).
+On Windows, Cargo may warn about a PDB output filename collision because the
+hyphenated bin name normalizes to the snake_case lib target name.
+The warning only affects debug symbols and does not change the built binary.
+
 Run from a child package to build that package and its workspace dependencies.
 The command also works from a nested directory inside the package.
 
