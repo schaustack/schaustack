@@ -3,19 +3,35 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "fmt": "pnpm run fmt:node && pnpm run fmt:rust",
+    "build": "cargo run --quiet -p build_pnpm_workspace -- --workspace",
+    "build:napi": "build-pnpm-workspace --workspace",
+    "fmt": "pnpm fmt:node && pnpm fmt:rust",
     "fmt:node": "oxfmt",
     "fmt:rust": "cargo fmt --all",
-    "review": "pnpm run review:node && pnpm run review:rust",
+    "gate": "pnpm review && pnpm test && pnpm build",
+    "guides": "pnpm -r --filter @schaustack/contrib... run --if-present build:self && contrib",
+    "lines": "cargo run --quiet -p check_lines --",
+    "lines:napi": "check-lines",
+    "lint:rust": "cargo clippy --workspace --all-targets -- -D warnings",
+    "prepare": "pnpm guides",
+    "review": "pnpm review:node && pnpm review:rust && pnpm review:lines",
+    "review:lines": "cargo run --quiet -p check_lines --",
     "review:node": "oxfmt --check && oxlint --no-error-on-unmatched-pattern",
-    "review:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings",
-    "test": "pnpm run test:node && pnpm run test:rust",
-    "test:node": "pnpm --recursive --if-present run test",
-    "test:rust": "cargo test --workspace",
-    "gate": "pnpm run review && pnpm run test"
+    "review:rust": "cargo fmt --all --check && pnpm lint:rust",
+    "test": "pnpm test:node && pnpm test:rust",
+    "test:node": "pnpm build && vitest run",
+    "test:rust": "cargo test --workspace"
   },
   "devDependencies": {
+    "@schaustack/contrib": "workspace:*",
+    "@schaustack/tsconfig": "workspace:*",
+    "@types/node": "catalog:dev",
+    "build-pnpm-workspace": "workspace:*",
+    "check-lines": "workspace:*",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0"
+    "oxlint": "^1.95.0",
+    "tsrs": "7.1.0-beta.tsrs6",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev"
   }
 }

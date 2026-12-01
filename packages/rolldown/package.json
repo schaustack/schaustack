@@ -1,0 +1,38 @@
+{
+  "name": "@schaustack/rolldown",
+  "version": "0.0.0",
+  "description": "Shared Rolldown configuration for libraries and command-line packages.",
+  "files": [
+    "out"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js",
+      "require": "./out/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "build-pnpm-workspace",
+    "build:self": "rolldown --config rolldown.config.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "rolldown-plugin-dts": "catalog:dep"
+  },
+  "devDependencies": {
+    "@schaustack/tsconfig": "workspace:*",
+    "@schaustack/vitest": "workspace:*",
+    "@types/node": "catalog:dev",
+    "rolldown": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev"
+  },
+  "peerDependencies": {
+    "rolldown": ">=1"
+  }
+}

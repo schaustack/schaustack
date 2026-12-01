@@ -1,26 +1,29 @@
 # Editor
 
 Read this when a task touches editor configuration.
-The repository shares VS Code settings only, and agents leave editor preferences to humans.
+A workspace shares VS Code settings only, and agents leave editor preferences to humans.
 Both rules keep the workspace predictable across different machines and tools.
 
-## Policy
+## Editor Policy
 
-Only VS Code configuration is shared with the repository.
+Only VS Code configuration is shared with the workspace.
 Local settings for other editors stay ignored,
 so they cannot interfere with contributors who use different tools.
 
-1. Commit `.vscode/settings.json` and `.vscode/extensions.json` when they matter to shared work.
+1. Commit `.vscode/settings.json` and `.vscode/extensions.json` when they matter to
+   shared work.
 2. Keep `.idea`, `.vs`, `.zed`, and similar local files ignored.
 3. Do not edit `.gitignore` editor entries without an explicit request.
 4. Never add configuration for another editor to shared paths.
+5. Never revert or delete a human edit to shared settings, even when it looks
+   unrelated or auto-added, such as a new spell-check word.
 
 The shared settings pin encoding, line endings, indentation, ruler, formatting,
 and spell-check words, so every contributor sees the same editor behavior.
 They describe intent for humans, not requirements for agents,
 and changing them is a human decision.
 
-## Ownership
+## Configuration Ownership
 
 Editor configuration shapes the human experience of the codebase, not program behavior.
 Humans tune formatting rulers, spell-check words, and extension recommendations to their workflow.

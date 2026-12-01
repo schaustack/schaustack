@@ -12,19 +12,53 @@
   // Output files visualization.
   "editor.wordWrapColumn": 100,
   "[markdown]": { "editor.wordWrap": "wordWrapColumn" },
+  "[javascript]": { "editor.wordWrap": "wordWrapColumn" },
+  "[jsonc]": { "editor.wordWrap": "wordWrapColumn" },
+  "[json]": { "editor.wordWrap": "wordWrapColumn" },
   "files.associations": {
-    ".commit": "markdown"
+    ".commit": "markdown",
+    "*.map": "jsonc"
   },
 
   // File nesting.
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {
+    "*": "${capture}.map",
+    "*.js": "",
+    "*.ts": "${capture}.test.ts",
     "package.json": "pnpm-lock.yaml",
     "Cargo.toml": "Cargo.lock"
   },
 
   // Code spell check (requires extension).
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
-  "cSpell.words": ["oneline", "schau", "schaustack"]
+  "cSpell.words": [
+    "bundleable",
+    "cdylib",
+    "clippy",
+    "deque",
+    "hexdigit",
+    "indegree",
+    "inlines",
+    "lockfiles",
+    "napi",
+    "oneline",
+    "peekable",
+    "println",
+    "rlib",
+    "rrggbb",
+    "rsplit",
+    "schau",
+    "schaustack",
+    "serde",
+    "smol",
+    "strikethrough",
+    "subpaths",
+    "thiserror",
+    "tsrs",
+    "unbuildable",
+    "unbuilt",
+    "vitest"
+  ]
 }

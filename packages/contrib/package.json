@@ -1,8 +1,33 @@
 {
   "name": "@schaustack/contrib",
   "version": "0.0.0",
+  "description": "CLI that writes the shared SchauStack guide system into a workspace.",
+  "bin": {
+    "contrib": "./out/cli.js"
+  },
+  "files": [
+    "out"
+  ],
   "type": "module",
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "build": "build-pnpm-workspace",
+    "build:self": "rolldown --config rolldown.config.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "commander": "^15.0.0",
+    "terminal-decorate": "workspace:*"
+  },
+  "devDependencies": {
+    "@schaustack/rolldown": "workspace:*",
+    "@schaustack/tsconfig": "workspace:*",
+    "@schaustack/vitest": "workspace:*",
+    "@types/node": "catalog:dev",
+    "rolldown": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev"
   }
 }

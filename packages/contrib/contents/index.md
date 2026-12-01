@@ -1,23 +1,28 @@
 # Index
 
-Map of scenario to guide.
-Load only the entry that matches current task;
-every guide stays short and covers one situation.
-Links below are relative to this directory.
+Map of shared scenario to guide.
+Read [invariants.md](invariants.md) first, then load only the entry for the task.
+Every guide stays short and covers one situation.
+Workspace-specific guides live in the parent `.contrib` directory and route there.
 
 ## Layout and Tooling
 
-- Node and pnpm packages: [node.md](node.md).
-- Rust and Cargo crates: [rust.md](rust.md).
+- pnpm packages and manifests: [node.md](node.md).
+- Cargo workspace and manifests: [cargo.md](cargo.md).
 
-## Source, Verification, and Git
+## Source and Verification
 
 - Editing source: [code.md](code.md).
 - Checking a change before reporting: [verify.md](verify.md).
-- Changing repository state: [git.md](git.md).
+
+## Testing
+
+- Node and Vitest tests: [node-test.md](node-test.md).
+- Rust tests: [cargo-test.md](cargo-test.md).
 
 ## Commit and Branch Workflow
 
+- Changing repository state: [git.md](git.md).
 - Preparing a commit: [commit.md](commit.md).
 - Writing a commit message: [commit-message.md](commit-message.md).
 - Merging a branch: [merge.md](merge.md).
@@ -30,5 +35,9 @@ Links below are relative to this directory.
 - Choosing language or voice: [tone.md](tone.md).
 - Unclear or doubtful request: [ask.md](ask.md).
 - Narrow follow-up in a subtask: [subtask.md](subtask.md).
-- Touching editor configuration: [editor.md](editor.md).
 - Human-facing AI practice: [ai.md](ai.md).
+- Editor configuration ownership: [editor.md](editor.md).
+
+## Setup
+
+- Installing the guide system in a new project: [bootstrap.md](bootstrap.md).

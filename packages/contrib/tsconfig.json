@@ -1,0 +1,8 @@
+{
+  "extends": "@schaustack/tsconfig/lib",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", "tests", "*.config.ts"]
+}

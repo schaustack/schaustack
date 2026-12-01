@@ -1,0 +1,4 @@
+{
+  "extends": "@schaustack/tsconfig/node",
+  "include": ["*.config.ts"]
+}

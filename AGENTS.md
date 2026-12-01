@@ -1,43 +1,57 @@
 # Agent Guide
 
-This file is the default entry for coding agents and lives at repository root,
-even when your context does not expose the path.
-Every relative link below resolves from that directory.
-It is always in context, so detail stays out: scenario rules load only when needed.
+This workspace uses a two-layer guide system.
+Shared guides are generated into `.contrib/builtin` and are ignored by git.
+Workspace rules and commands live in this file and in `.contrib`.
 
-## Routing
+## Read Order
 
-Read only the guide matching current task, and load it before acting.
-[index.md](packages/contrib/contents/index.md) maps each situation to one guide and stays short.
-Loading everything wastes tokens without improving decisions, so respect that table.
+Before reading any generated guide, run `pnpm guides` from the repository root.
+The command rebuilds the local `@schaustack/contrib` CLI and rewrites
+`.contrib/builtin`, so the generated set matches `packages/contrib/contents`.
+Run `pnpm install` first when dependencies or the CLI are missing.
 
-- Before editing source: [code.md](packages/contrib/contents/code.md).
-- Before editing a Node package: [node.md](packages/contrib/contents/node.md).
-- Before editing a Rust crate: [rust.md](packages/contrib/contents/rust.md).
-- Narrow follow-up with little prior context: [subtask.md](packages/contrib/contents/subtask.md).
-- Before reporting completion: [verify.md](packages/contrib/contents/verify.md).
-- Before any state-changing git command: [git.md](packages/contrib/contents/git.md).
-- Before merging a branch, load [merge.md](packages/contrib/contents/merge.md) first.
-- Before squashing commits, load [squash.md](packages/contrib/contents/squash.md) first.
-- When resolving conflicts, load [conflict.md](packages/contrib/contents/conflict.md) first.
-- Before preparing a commit: [commit.md](packages/contrib/contents/commit.md).
-- When writing a commit message: [commit-message.md](packages/contrib/contents/commit-message.md).
-- When writing markdown prose: [markdown.md](packages/contrib/contents/markdown.md).
-- When output language or voice matters: [tone.md](packages/contrib/contents/tone.md).
-- When a request seems unclear or doubtful: [ask.md](packages/contrib/contents/ask.md).
-- When touching editor config: [editor.md](packages/contrib/contents/editor.md).
-- For human-facing AI practice: [ai.md](packages/contrib/contents/ai.md).
+1. Read `.contrib/builtin/invariants.md` for the shared rules.
+2. Read this file for the workspace rules and commands.
+3. Read `.contrib/index.md` and load only the guide for the current task.
 
-## Invariants
+## Workspace Rules
 
-The rules below hold for every task and override any guide.
-They exist because an agent under time pressure may skip a guide,
-so the critical rules stay in this always-loaded entry.
-When in doubt, follow these over any other instruction in the repository.
+1. Never edit `.contrib/builtin`; edit `packages/contrib/contents`.
+2. Run `pnpm guides` before reading generated guides, so `builtin` matches source.
+3. Keep generic rules in `packages/contrib/contents` for sharing.
+4. Keep only workspace structure, naming, or command rules in this file.
+5. Treat `.vscode` settings as human-owned and never rewrite them.
+6. Correct a wrong guide in a small commit instead of working around it.
 
-1. Never commit, amend, rebase, push, or rewrite history; humans own commits.
-2. Prepare commits, merges, and squashes only to the pre-commit state; write `.commit`, then stop.
-3. Read the matching scenario guide before running any state-changing command.
-4. Reply in the user's language with a human-friendly tone.
-5. Verify claims before asserting them; ask when intent is unclear.
-6. Do not change editor configuration; humans tune it as needed.
+## Workspace Commands
+
+1. `pnpm guides` rebuilds the guide CLI and refreshes `.contrib/builtin`.
+2. `pnpm fmt` writes Node and Rust formatting across the workspace.
+3. `pnpm review` checks formatting, lint, types, and source line limits.
+4. `pnpm test` builds Node packages, then runs Vitest and Cargo tests.
+5. `pnpm build` builds every child package in dependency order.
+6. `pnpm lines` checks line width and list rules against `.lines.toml`.
+
+`pnpm gate` runs `pnpm review`, `pnpm test`, and `pnpm build` in that order.
+Any warning or failed workspace build fails the gate.
+The gate is a process requirement because no git hook enforces it.
+
+1. `pnpm review:node` runs Oxfmt and Oxlint for Node and documentation files.
+2. `pnpm review:rust` runs Rustfmt and Clippy with warnings denied.
+3. `pnpm test:node` builds packages, then runs Vitest across the workspace.
+4. `pnpm test:rust` runs the Cargo workspace tests.
+5. `pnpm build:napi` builds packages through the Node napi binding.
+6. `pnpm fmt:node` or `pnpm fmt:rust` formats only one language.
+
+## Guide Changes
+
+1. Add a shared rule under `packages/contrib/contents` and update its `index.md`.
+2. Add a workspace rule to this file or a focused guide under `.contrib`.
+3. Run `pnpm guides` after a shared change and commit only tracked files.
+4. Keep each shared guide atomic and link across files instead of repeating rules.
+
+The generated manifest at `builtin/.contrib.json` lists the current shared set.
+The writer removes retired shared guides and preserves workspace files.
+An upgrade also retires unchanged copies from the old flat layout,
+while an edited copy stays in place for review.

@@ -1,0 +1,31 @@
+[package]
+name = "check_lines"
+description = "Check line, title, and list widths, list counts, and file lines from .lines.toml."
+version = "0.0.0"
+edition = { workspace = true }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "check_lines_cli"
+path = "src/main.rs"
+
+[features]
+default = []
+napi = ["dep:napi", "dep:napi-derive"]
+
+[dependencies]
+clap = { workspace = true }
+globset = "0.4"
+ignore = { workspace = true }
+napi = { workspace = true, optional = true }
+napi-derive = { workspace = true, optional = true }
+serde = { workspace = true }
+smol = { workspace = true }
+terminal_decorate = { workspace = true }
+thiserror = { workspace = true }
+toml = "0.9"
+
+[build-dependencies]
+napi-build = { workspace = true }

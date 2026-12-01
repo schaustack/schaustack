@@ -1,3 +1,3 @@
 # SchauStack
 
-A devtool collection for typescript + rust development.
+A devtool collection for TypeScript and Rust development.

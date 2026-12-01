@@ -1,0 +1,34 @@
+{
+  "name": "@schaustack/vitest",
+  "version": "0.0.0",
+  "description": "Shared Vitest configuration for libraries and command-line packages.",
+  "files": [
+    "out"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./out/index.d.ts",
+      "import": "./out/index.js",
+      "require": "./out/index.cjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "build-pnpm-workspace",
+    "build:self": "rolldown --config rolldown.config.ts"
+  },
+  "devDependencies": {
+    "@schaustack/tsconfig": "workspace:*",
+    "@types/node": "catalog:dev",
+    "rolldown": "catalog:dev",
+    "rolldown-plugin-dts": "catalog:dep",
+    "typescript": "catalog:dev",
+    "vitest": "catalog:dev"
+  },
+  "peerDependencies": {
+    "vitest": ">=5"
+  }
+}
