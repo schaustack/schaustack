@@ -7,9 +7,12 @@ The package publishes JSON only and exposes no JavaScript entry point.
 
 ## Templates
 
-1. `tsconfig.base.json` sets the target, module resolution, strictness, and no-emit policy.
-2. `tsconfig.node.json` extends base and adds Node type definitions for code that runs in Node.
-3. `tsconfig.lib.json` extends node and adds declaration settings for Rolldown packages.
+1. `tsconfig.base.json` sets the target, module resolution, strictness,
+   and no-emit policy.
+2. `tsconfig.node.json` extends base and adds Node type definitions for code that
+   runs in Node.
+3. `tsconfig.lib.json` extends node and adds declaration settings for
+   Rolldown packages.
 
 Templates live under `src` as `tsconfig.*.json` files.
 The wildcard export maps `@schaustack/tsconfig/xxx` to `src/tsconfig.xxx.json`,

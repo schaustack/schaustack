@@ -10,7 +10,8 @@ which overrides the wrapping rules here so each paragraph stays on one line.
 1. Keep lines within 100 characters, counting markdown syntax and links.
 2. Break after a sentence, and after a semicolon inside a long sentence.
 3. Keep one sentence or complete clause per line, even when the line is short.
-4. A paragraph may mix short and long lines; complete meaning matters more than even width.
+4. A paragraph may mix short and long lines;
+   complete meaning matters more than even width.
 5. Never split a phrase just to approach the limit; a ragged right edge is fine.
 6. Never end a line with only one or two words.
 
@@ -26,8 +27,9 @@ which overrides the wrapping rules here so each paragraph stays on one line.
 
 1. Use one `#` title at the top of every document.
 2. Continue with `##`, and avoid levels deeper than `###`.
-3. Keep a heading concise while still naming the content it covers.
-4. Avoid one-word labels that could fit many sections; prefer a concrete noun phrase.
+3. Keep a heading concrete while still naming the content it covers.
+4. Avoid abstract one-word titles that could fit many sections, such as `Routing`;
+   prefer a concrete noun phrase, and let the title run longer when that helps.
 
 ## Lists
 

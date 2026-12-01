@@ -25,9 +25,9 @@
     "@schaustack/rolldown": "workspace:*",
     "@schaustack/tsconfig": "workspace:*",
     "@schaustack/vitest": "workspace:*",
-    "@types/node": "^26.6.11",
-    "rolldown": "^1.3.4",
-    "typescript": "^7.0.2",
+    "@types/node": "catalog:dev",
+    "rolldown": "catalog:dev",
+    "typescript": "catalog:dev",
     "vitest": "catalog:dev"
   }
 }

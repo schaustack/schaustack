@@ -24,6 +24,6 @@
     "build:self": "napi build --platform --output-dir out --esm --features napi"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.11.1"
+    "@napi-rs/cli": "catalog:dev"
   }
 }

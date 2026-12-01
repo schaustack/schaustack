@@ -11,7 +11,8 @@ These limits protect work the user may not have committed yet,
 and they hold even when a task seems to require a commit.
 Violating them can destroy unrecoverable state that no later command can rebuild.
 
-1. Never commit, amend, rebase, push, tag, or rewrite history; never run a bare merge.
+1. Never commit, amend, rebase, push, tag, or rewrite history;
+   never run a bare merge.
 2. Never change git config, hooks, remotes, or branch protection.
 3. Never discard user work, including staged and unstaged changes.
 4. Never create branches or worktrees unless the user asks.
@@ -21,8 +22,10 @@ Violating them can destroy unrecoverable state that no later command can rebuild
 1. Inspect with `git status`, `git diff`, `git diff --staged`, and `git log`.
 2. Stage with `git add` to test a hunch, then restore the previous index state.
 3. Restore only changes you introduced, using `git restore` on specific paths.
-4. Explain any state change and its reversal before running it.
-5. Leave the repository in the state the user expects, including untracked files.
+4. Never restore editor configuration; a change under `.vscode` belongs to
+   the user.
+5. Explain any state change and its reversal before running it.
+6. Leave the repository in the state the user expects, including untracked files.
 
 Staging is a scratch pad, not a commitment.
 When unsure, inspect first and ask instead of resetting anything.

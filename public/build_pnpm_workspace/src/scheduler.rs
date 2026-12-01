@@ -1,10 +1,10 @@
 use std::collections::VecDeque;
-use std::error::Error;
 use std::io;
 use std::process::Output;
 
 use terminal_decorate::Decorate;
 
+use crate::BuildError;
 use crate::cache;
 use crate::plan::Plan;
 use crate::pnpm;
@@ -30,7 +30,7 @@ pub fn run(
     plan: Plan,
     script: &str,
     force: bool,
-) -> Result<BuildSummary, Box<dyn Error>> {
+) -> Result<BuildSummary, BuildError> {
     smol::block_on(run_async(workspace, plan, script, force))
 }
 
@@ -39,7 +39,7 @@ async fn run_async(
     plan: Plan,
     script: &str,
     force: bool,
-) -> Result<BuildSummary, Box<dyn Error>> {
+) -> Result<BuildSummary, BuildError> {
     let total = plan.buildable.len();
     let (sender, receiver) = async_channel::unbounded();
     let mut indegree = plan.deps.iter().map(Vec::len).collect::<Vec<_>>();
@@ -60,10 +60,9 @@ async fn run_async(
     }
 
     while finished + skipped < total {
-        let completion = receiver
-            .recv()
-            .await
-            .map_err(|error| io::Error::other(error.to_string()))?;
+        let completion = receiver.recv().await.map_err(|error| BuildError::Channel {
+            message: error.to_string(),
+        })?;
         match completion {
             Completion::Built(index) => {
                 finished += 1;

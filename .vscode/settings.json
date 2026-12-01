@@ -34,21 +34,26 @@
   // Code spell check (requires extension).
   "cSpell.ignorePaths": ["node_modules", "out", "target", "pnpm-lock.yaml", "Cargo.lock"],
   "cSpell.words": [
+    "bundleable",
     "cdylib",
     "clippy",
     "deque",
     "indegree",
+    "lockfiles",
     "napi",
     "oneline",
     "peekable",
     "println",
     "rlib",
     "rrggbb",
+    "rsplit",
     "schau",
     "schaustack",
     "serde",
     "smol",
     "strikethrough",
+    "subpaths",
+    "thiserror",
     "unbuilt",
     "vitest"
   ]

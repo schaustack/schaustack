@@ -1,0 +1,12 @@
+# Every git-visible file is checked with the default limits.
+# README files may use up to 500 lines.
+# Built-in ignores skip lockfiles and generated directories.
+
+[[config]]
+name = "readme"
+include = ["README.md"]
+count = 500
+
+[[config]]
+name = "default"
+include = ["*"]

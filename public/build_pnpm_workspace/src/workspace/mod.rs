@@ -1,12 +1,11 @@
 use std::collections::{BTreeSet, HashMap};
 use std::env;
-use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
-use crate::pnpm;
+use crate::{BuildError, pnpm};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -66,8 +65,8 @@ pub struct Workspace {
 }
 
 impl Workspace {
-    pub fn discover() -> Result<Self, Box<dyn Error>> {
-        let current = env::current_dir()?;
+    pub fn discover() -> Result<Self, BuildError> {
+        let current = env::current_dir().map_err(|source| BuildError::CurrentDir { source })?;
         let root = find_root(&current)?;
         let dirs = list_package_dirs(&root)?;
         let mut packages = Vec::new();
@@ -76,18 +75,19 @@ impl Workspace {
                 continue;
             }
             let manifest_path = dir.join("package.json");
-            let source = fs::read_to_string(&manifest_path).map_err(|error| {
-                std::io::Error::other(format!("cannot read {}: {error}", manifest_path.display()))
+            let source = fs::read_to_string(&manifest_path).map_err(|source| BuildError::Read {
+                path: manifest_path.clone(),
+                source,
             })?;
-            let manifest: Manifest = serde_json::from_str(&source).map_err(|error| {
-                std::io::Error::other(format!("cannot parse {}: {error}", manifest_path.display()))
-            })?;
+            let manifest: Manifest =
+                serde_json::from_str(&source).map_err(|source| BuildError::Parse {
+                    path: manifest_path.clone(),
+                    source,
+                })?;
             if manifest.name.is_empty() {
-                return Err(std::io::Error::other(format!(
-                    "package manifest has no name: {}",
-                    manifest_path.display()
-                ))
-                .into());
+                return Err(BuildError::MissingName {
+                    path: manifest_path,
+                });
             }
             packages.push(Package {
                 name: manifest.name.clone(),
@@ -100,11 +100,9 @@ impl Workspace {
         let mut by_dir = HashMap::new();
         for (index, package) in packages.iter().enumerate() {
             if by_name.insert(package.name.clone(), index).is_some() {
-                return Err(std::io::Error::other(format!(
-                    "duplicate package name: {}",
-                    package.name
-                ))
-                .into());
+                return Err(BuildError::DuplicateName {
+                    name: package.name.clone(),
+                });
             }
             by_dir.insert(package.dir.clone(), index);
         }
@@ -121,7 +119,7 @@ impl Workspace {
         workspace: bool,
         package: Option<&str>,
         script: &str,
-    ) -> Result<Vec<usize>, Box<dyn Error>> {
+    ) -> Result<Vec<usize>, BuildError> {
         if workspace {
             return Ok((0..self.packages.len()).collect());
         }
@@ -129,21 +127,18 @@ impl Workspace {
             let index = self.resolve(package)?;
             return Ok(self.build_closure(index, script));
         }
-        let current = fs::canonicalize(env::current_dir()?)?;
+        let current = env::current_dir().map_err(|source| BuildError::CurrentDir { source })?;
+        let current = fs::canonicalize(&current).map_err(|source| BuildError::Resolve {
+            path: current.clone(),
+            source,
+        })?;
         if let Some(index) = self.package_for_dir(&current) {
             return Ok(self.build_closure(index, script));
         }
         if current == self.root {
-            return Err(std::io::Error::other(
-                "run inside a child package, or pass --workspace or --package <PATH>",
-            )
-            .into());
+            return Err(BuildError::NoTarget);
         }
-        Err(std::io::Error::other(format!(
-            "{} is not a workspace package; pass --workspace or --package <PATH>",
-            current.display()
-        ))
-        .into())
+        Err(BuildError::NotWorkspacePackage { path: current })
     }
 
     pub fn deps(&self, index: usize) -> Vec<usize> {
@@ -154,24 +149,24 @@ impl Workspace {
             .collect()
     }
 
-    fn resolve(&self, package: &str) -> Result<usize, Box<dyn Error>> {
+    fn resolve(&self, package: &str) -> Result<usize, BuildError> {
         let path = Path::new(package);
         let path = if path.is_absolute() {
             path.to_path_buf()
         } else {
             self.root.join(path)
         };
-        let path = fs::canonicalize(&path).map_err(|error| {
-            std::io::Error::other(format!("cannot resolve {}: {error}", path.display()))
+        let path = fs::canonicalize(&path).map_err(|source| BuildError::Resolve {
+            path: path.clone(),
+            source,
         })?;
-        self.by_dir.get(&path).copied().ok_or_else(|| {
-            std::io::Error::other(format!(
-                "{} is not a child package in {}",
-                path.display(),
-                self.root.display()
-            ))
-            .into()
-        })
+        self.by_dir
+            .get(&path)
+            .copied()
+            .ok_or_else(|| BuildError::NotPackage {
+                path,
+                root: self.root.clone(),
+            })
     }
 
     fn package_for_dir(&self, dir: &Path) -> Option<usize> {
@@ -199,42 +194,43 @@ impl Workspace {
     }
 }
 
-fn find_root(start: &Path) -> Result<PathBuf, Box<dyn Error>> {
+fn find_root(start: &Path) -> Result<PathBuf, BuildError> {
     for dir in start.ancestors() {
         if dir.join("pnpm-workspace.yaml").is_file() {
-            return Ok(fs::canonicalize(dir)?);
+            return fs::canonicalize(dir).map_err(|source| BuildError::Resolve {
+                path: dir.to_path_buf(),
+                source,
+            });
         }
     }
-    Err(std::io::Error::other(format!(
-        "no pnpm-workspace.yaml found above {}",
-        start.display()
-    ))
-    .into())
+    Err(BuildError::NoWorkspace {
+        path: start.to_path_buf(),
+    })
 }
 
-fn list_package_dirs(root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
+fn list_package_dirs(root: &Path) -> Result<Vec<PathBuf>, BuildError> {
     let output = pnpm::command()
         .args(["-r", "list", "--depth", "-1", "--parseable"])
         .current_dir(root)
         .output()
-        .map_err(|error| std::io::Error::other(format!("cannot run pnpm: {error}")))?;
+        .map_err(|source| BuildError::Pnpm { source })?;
     if !output.status.success() {
-        return Err(std::io::Error::other(format!(
-            "pnpm failed with {}: {}",
-            output.status,
-            String::from_utf8_lossy(&output.stderr).trim()
-        ))
-        .into());
+        return Err(BuildError::PnpmStatus {
+            status: output.status,
+            message: String::from_utf8_lossy(&output.stderr).trim().to_string(),
+        });
     }
-    let stdout = String::from_utf8(output.stdout)?;
+    let stdout =
+        String::from_utf8(output.stdout).map_err(|source| BuildError::PnpmOutput { source })?;
     let mut dirs = Vec::new();
     for line in stdout.lines() {
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
-        let dir = fs::canonicalize(line).map_err(|error| {
-            std::io::Error::other(format!("cannot resolve package path {line}: {error}"))
+        let dir = fs::canonicalize(line).map_err(|source| BuildError::Resolve {
+            path: PathBuf::from(line),
+            source,
         })?;
         dirs.push(dir);
     }
@@ -283,30 +279,4 @@ impl Workspace {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{Workspace, test_package};
-
-    fn workspace(packages: Vec<super::Package>) -> Workspace {
-        Workspace::from_packages(packages)
-    }
-
-    #[test]
-    fn closure_skips_unbuilt_packages_and_their_deps() {
-        let workspace = workspace(vec![
-            test_package("a", &["build:self"], &["b", "c"]),
-            test_package("b", &["build:self"], &["d"]),
-            test_package("c", &[], &["d"]),
-            test_package("d", &["build:self"], &[]),
-        ]);
-        assert_eq!(workspace.build_closure(0, "build:self"), vec![0, 1, 3]);
-    }
-
-    #[test]
-    fn closure_stops_at_non_buildable_target() {
-        let workspace = workspace(vec![
-            test_package("a", &[], &["b"]),
-            test_package("b", &["build:self"], &[]),
-        ]);
-        assert_eq!(workspace.build_closure(0, "build:self"), vec![0]);
-    }
-}
+mod tests;

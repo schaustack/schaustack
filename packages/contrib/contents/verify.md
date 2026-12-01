@@ -7,7 +7,8 @@ Unsupported confidence damages trust more than a known gap.
 
 ## Verification Commands
 
-1. Read the root `README` and package manifests for test, lint, and typecheck scripts.
+1. Read the root `README` and package manifests for test, lint,
+   and typecheck scripts.
 2. Run the narrowest relevant check first, then broader checks.
 3. Never invent a command; ask when the correct command is unknown.
 4. Re-run a failed check after fixing it, and quote the final output.
@@ -15,7 +16,8 @@ Unsupported confidence damages trust more than a known gap.
 ## Review Gate
 
 Run `pnpm gate` from the repository root before preparing a commit.
-It runs the `review` and `test` groups for node and rust, and warnings fail the command.
+It runs the `review` and `test` groups for node, rust, and source line limits,
+and warnings fail the command.
 No git hook enforces the gate, so the rule lives here and applies to every contributor.
 
 ## Diff Review

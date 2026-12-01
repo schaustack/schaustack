@@ -18,9 +18,12 @@ Never leave an old message in place when the pending diff no longer matches it.
 
 ## Handoff Steps
 
-1. Confirm the change belongs to the current task and unrelated files stay unstaged.
-2. Run `pnpm gate` as described in [verify.md](verify.md), or state why it cannot run.
-3. Write or update one message from [commit-message.md](commit-message.md) in `.commit`.
+1. Confirm the change belongs to the current task and unrelated files
+   stay unstaged.
+2. Run `pnpm gate` as described in [verify.md](verify.md),
+   or state why it cannot run.
+3. Write or update one message from [commit-message.md](commit-message.md)
+   in `.commit`.
 4. Stop without committing, amending, or rewriting history.
 5. Leave the index and working tree in a state the user can inspect and finish.
 

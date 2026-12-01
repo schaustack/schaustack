@@ -8,9 +8,11 @@ The rules below keep package manifests, TypeScript settings, and builds consiste
 
 1. `packages/xxx` publishes as `@schaustack/xxx`.
 2. `public/xxx-xx` publishes as `xxx-xx`.
-3. Every package except the workspace root is public and sets `publishConfig.access` to `public`.
+3. Every package except the workspace root is public and sets
+   `publishConfig.access` to `public`.
 4. A `public/xxx_xx` Rust crate may ship a Node binding named `xxx-xx` beside it.
-5. A command entry under `bin/` uses the command name, such as `bin/xxx.js`, and the manifest `bin` points at it.
+5. A command entry under `bin/` uses the command name, such as `bin/xxx.js`,
+   and the manifest `bin` points at it.
 
 ## Code Style
 
@@ -31,8 +33,10 @@ Review neighboring declarations before introducing the other form.
 
 ## TypeScript Configuration
 
-1. Prefer a shared template from `@schaustack/tsconfig` over restating compiler options.
-2. Pick `tsconfig.base.json`, `tsconfig.node.json`, or `tsconfig.lib.json` by package kind.
+1. Prefer a shared template from `@schaustack/tsconfig` over restating
+   compiler options.
+2. Pick `tsconfig.base.json`, `tsconfig.node.json`,
+   or `tsconfig.lib.json` by package kind.
 3. Map `@/*` to `./src/*` in every TypeScript `tsconfig.json`.
 4. Keep the mapping in the package tsconfig rather than a shared template.
 5. Use the latest stable TypeScript release.
@@ -47,9 +51,12 @@ The alias gives source imports a stable prefix and keeps type resolution on the 
 1. Build node packages with Rolldown.
 2. Emit ESM, CommonJS, and declarations, each with source maps.
 3. Write build output to `out`, never `dist`.
-4. Build a napi-rs addon with its CLI, which emits the loader and declarations to `out`.
-5. Call `build-pnpm-workspace` from child `build` scripts; the root uses the Rust command to bootstrap.
-6. Use `pnpm build:napi` at the root to validate the workspace build through the Node command.
+4. Build a napi-rs addon with its CLI, which emits the loader and declarations
+   to `out`.
+5. Call `build-pnpm-workspace` from child `build` scripts;
+   the root uses the Rust command to bootstrap.
+6. Use `pnpm build:napi` at the root to validate the workspace build through the
+   Node command.
 
 ## Package Manifests
 
@@ -57,7 +64,8 @@ The alias gives source imports a stable prefix and keeps type resolution on the 
 2. Omit Node and pnpm version fields; the workspace uses the caller's toolchain.
 3. Expose entry points only through `exports`; omit `main`, `module`, and `types`.
 4. Add a dependency to a catalog only when more than one package needs it.
-5. A cataloged dependency is referenced as `catalog:dep`, `catalog:dev`, or `catalog:peer`.
+5. A cataloged dependency is referenced as `catalog:dep`, `catalog:dev`,
+   or `catalog:peer`.
 6. Keep a dependency used by a single package in that package's manifest.
 7. Prefer the latest stable compatible version for every dependency.
 
@@ -65,6 +73,8 @@ The alias gives source imports a stable prefix and keeps type resolution on the 
 
 1. Run `pnpm fmt:node` to write formatting and `pnpm review:node` to check it.
 2. Oxfmt handles node, Markdown, YAML, TOML, and editor config.
-3. Oxlint keeps its defaults and adds the import, JSDoc, node, promise, and vitest plugins.
+3. Oxlint keeps its defaults and adds the import, JSDoc, node, promise,
+   and vitest plugins.
 4. Warnings fail the review because `.oxlintrc.json` sets `options.denyWarnings`.
-5. Keep root-only tooling in the root manifest; catalog a dependency once a second package needs it.
+5. Keep root-only tooling in the root manifest;
+   catalog a dependency once a second package needs it.

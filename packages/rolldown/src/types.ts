@@ -36,7 +36,10 @@ export type RolldownConfig = {
   bin?: readonly Entry[]
   /** Declaration options, or `false` to skip declaration output for library entries. */
   dts?: boolean | Omit<DtsOptions, "dtsOnly">
-  /** Extra external matchers. Strings follow Rolldown's exact match; regular expressions match freely. */
+  /**
+   * Extra external matchers. Strings follow Rolldown's exact match;
+   * regular expressions match freely.
+   */
   external?: readonly (string | RegExp)[]
   /** Advanced input options merged into every generated build. */
   inputOptions?: Omit<InputOptions, "cwd" | "external" | "input" | "plugins" | "tsconfig">

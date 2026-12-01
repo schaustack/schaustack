@@ -8,13 +8,12 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use ignore::WalkBuilder;
 use ignore::overrides::{Override, OverrideBuilder};
+use sha2::{Digest, Sha512};
 
 use crate::workspace::Package;
 
 const CACHE_DIR: &str = ".build_pnpm_workspace";
 const CACHE_FILE: &str = "checksum";
-const HASH_OFFSET: u128 = 0x6c62_272e_07bb_0142_62b8_2175_6295_c58d;
-const HASH_PRIME: u128 = 0x0000_0000_0100_0000_0000_0000_0000_013b;
 
 pub fn is_fresh(package: &Package, script: &str) -> io::Result<bool> {
     let path = cache_file(package);
@@ -24,7 +23,7 @@ pub fn is_fresh(package: &Package, script: &str) -> io::Result<bool> {
         Err(error) => return Err(error),
     };
     let current = checksum(package, script)?;
-    Ok(cached == format!("{current:032x}"))
+    Ok(cached == current)
 }
 
 pub fn update(package: &Package, script: &str) -> io::Result<()> {
@@ -33,7 +32,7 @@ pub fn update(package: &Package, script: &str) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, format!("{value:032x}\n"))
+    fs::write(path, format!("{value}\n"))
 }
 
 fn cache_file(package: &Package) -> PathBuf {
@@ -44,10 +43,10 @@ fn cache_file(package: &Package) -> PathBuf {
         .join(CACHE_FILE)
 }
 
-fn checksum(package: &Package, script: &str) -> io::Result<u128> {
-    let mut hasher = Checksum::new();
-    hasher.write_string("build_pnpm_workspace/v1");
-    hasher.write_string(script);
+fn checksum(package: &Package, script: &str) -> io::Result<String> {
+    let mut hasher = Sha512::new();
+    write_bytes(&mut hasher, b"build_pnpm_workspace/v2");
+    write_bytes(&mut hasher, script.as_bytes());
     let mut files = BTreeSet::new();
     match git_files(&package.dir)? {
         Some(tracked) => files.extend(tracked),
@@ -57,13 +56,30 @@ fn checksum(package: &Package, script: &str) -> io::Result<u128> {
         files.extend(scope_files(&package.dir, &package.manifest.files)?);
     }
     for relative in files {
-        hasher.write_path(&relative);
+        write_bytes(&mut hasher, normalize(&relative).as_bytes());
         let modified = fs::metadata(package.dir.join(&relative))
             .ok()
             .and_then(|metadata| metadata.modified().ok());
-        hasher.write_time(modified);
+        write_time(&mut hasher, modified);
     }
-    Ok(hasher.finish())
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+fn write_bytes(hasher: &mut Sha512, bytes: &[u8]) {
+    hasher.update((bytes.len() as u64).to_le_bytes());
+    hasher.update(bytes);
+}
+
+fn write_time(hasher: &mut Sha512, time: Option<SystemTime>) {
+    match time {
+        Some(time) => {
+            let elapsed = time.duration_since(UNIX_EPOCH).unwrap_or_default();
+            hasher.update(1u64.to_le_bytes());
+            hasher.update(elapsed.as_secs().to_le_bytes());
+            hasher.update((elapsed.subsec_nanos() as u64).to_le_bytes());
+        }
+        None => hasher.update(0u64.to_le_bytes()),
+    }
 }
 
 fn git_files(dir: &Path) -> io::Result<Option<Vec<PathBuf>>> {
@@ -225,131 +241,5 @@ fn normalize(path: &Path) -> String {
     path.to_string_lossy().replace('\\', "/")
 }
 
-struct Checksum(u128);
-
-impl Checksum {
-    fn new() -> Self {
-        Self(HASH_OFFSET)
-    }
-    fn write(&mut self, bytes: &[u8]) {
-        for &byte in bytes {
-            self.0 ^= byte as u128;
-            self.0 = self.0.wrapping_mul(HASH_PRIME);
-        }
-    }
-    fn write_u64(&mut self, value: u64) {
-        self.write(&value.to_le_bytes());
-    }
-    fn write_string(&mut self, value: &str) {
-        self.write_u64(value.len() as u64);
-        self.write(value.as_bytes());
-    }
-    fn write_path(&mut self, path: &Path) {
-        self.write_string(&normalize(path));
-    }
-    fn write_time(&mut self, time: Option<SystemTime>) {
-        match time {
-            Some(time) => {
-                let elapsed = time.duration_since(UNIX_EPOCH).unwrap_or_default();
-                self.write_u64(1);
-                self.write_u64(elapsed.as_secs());
-                self.write_u64(elapsed.subsec_nanos() as u64);
-            }
-            None => self.write_u64(0),
-        }
-    }
-    fn finish(&self) -> u128 {
-        self.0
-    }
-}
-
 #[cfg(test)]
-mod tests {
-    use std::fs;
-    use std::path::{Path, PathBuf};
-    use std::sync::atomic::{AtomicU64, Ordering};
-
-    use super::{literal_matches, scope_files};
-
-    static COUNTER: AtomicU64 = AtomicU64::new(0);
-
-    struct TempDir(PathBuf);
-
-    impl TempDir {
-        fn new() -> Self {
-            let unique = format!(
-                "build_pnpm_workspace-{}-{}",
-                std::process::id(),
-                COUNTER.fetch_add(1, Ordering::Relaxed)
-            );
-            let path = std::env::temp_dir().join(unique);
-            fs::create_dir_all(&path).unwrap();
-            Self(path)
-        }
-        fn path(&self) -> &Path {
-            &self.0
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = fs::remove_dir_all(&self.0);
-        }
-    }
-
-    fn normalize(paths: &[PathBuf]) -> Vec<String> {
-        let mut paths = paths
-            .iter()
-            .map(|path| path.to_string_lossy().replace('\\', "/"))
-            .collect::<Vec<_>>();
-        paths.sort();
-        paths
-    }
-
-    fn patterns(values: &[&str]) -> Vec<String> {
-        values.iter().map(|value| value.to_string()).collect()
-    }
-
-    #[test]
-    fn literal_matches_directories_and_files() {
-        assert!(literal_matches("dist", Path::new("dist/a.js")));
-        assert!(literal_matches("dist/a.js", Path::new("dist/a.js")));
-        assert!(!literal_matches("dist", Path::new("dist2/a.js")));
-        assert!(!literal_matches("dist/a.js", Path::new("dist/a.js.map")));
-    }
-
-    #[test]
-    fn scope_files_expands_directories_and_globs() {
-        let temp = TempDir::new();
-        fs::create_dir_all(temp.path().join("dist/nested")).unwrap();
-        fs::write(temp.path().join("dist/a.js"), "a").unwrap();
-        fs::write(temp.path().join("dist/nested/b.js"), "b").unwrap();
-        fs::create_dir_all(temp.path().join("src")).unwrap();
-        fs::write(temp.path().join("src/c.ts"), "c").unwrap();
-        let files = scope_files(temp.path(), &patterns(&["dist", "src/*.ts"])).unwrap();
-        assert_eq!(
-            normalize(&files),
-            vec!["dist/a.js", "dist/nested/b.js", "src/c.ts"]
-        );
-    }
-
-    #[test]
-    fn scope_files_applies_literal_negations() {
-        let temp = TempDir::new();
-        fs::create_dir_all(temp.path().join("dist/nested")).unwrap();
-        fs::write(temp.path().join("dist/a.js"), "a").unwrap();
-        fs::write(temp.path().join("dist/nested/b.js"), "b").unwrap();
-        let files = scope_files(temp.path(), &patterns(&["dist", "!dist/nested"])).unwrap();
-        assert_eq!(normalize(&files), vec!["dist/a.js"]);
-    }
-
-    #[test]
-    fn scope_files_applies_glob_negations() {
-        let temp = TempDir::new();
-        fs::create_dir_all(temp.path().join("src")).unwrap();
-        fs::write(temp.path().join("src/a.ts"), "a").unwrap();
-        fs::write(temp.path().join("src/a.test.ts"), "test").unwrap();
-        let files = scope_files(temp.path(), &patterns(&["src/**", "!src/**/*.test.ts"])).unwrap();
-        assert_eq!(normalize(&files), vec!["src/a.ts"]);
-    }
-}
+mod tests;

@@ -1,5 +1,6 @@
 mod cache;
 mod cli;
+mod error;
 mod plan;
 mod pnpm;
 mod scheduler;
@@ -8,11 +9,10 @@ mod workspace;
 #[cfg(feature = "napi")]
 pub mod node;
 
-use std::error::Error;
-
 use terminal_decorate::Decorate;
 
 pub use cli::run_cli;
+pub use error::BuildError;
 pub use scheduler::BuildSummary;
 
 #[derive(Clone, Debug)]
@@ -40,7 +40,7 @@ impl Default for BuildOptions {
 /// and receives a summary of what happened to each package.
 /// Build failures are recorded in the summary rather than returned as an error,
 /// so a script can inspect partial results without unwinding the call.
-pub fn build(options: BuildOptions) -> Result<BuildSummary, Box<dyn Error>> {
+pub fn build(options: BuildOptions) -> Result<BuildSummary, BuildError> {
     let workspace = workspace::Workspace::discover()?;
     let targets = workspace.select(
         options.workspace,

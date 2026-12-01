@@ -13,7 +13,8 @@ the user reviews the file and runs `git commit -F .commit` themselves.
 3. Omit trailing period and leading `#` from the title.
 4. Omit filler verbs such as `add`; state the change directly.
 5. Add an ordered list for multi-aspect changes: one title-shaped line per aspect.
-6. Explain motivation and reasoning in plain paragraphs; the reader already sees the diff.
+6. Explain motivation and reasoning in plain paragraphs;
+   the reader already sees the diff.
 7. Put each paragraph on a single unbroken line, even past 100 characters.
 8. Insert `##` sections only when design reasoning needs several parts.
 
@@ -58,9 +59,12 @@ A squash message keeps this structure unchanged;
 
 ## Diff Inspection
 
-1. Run `git status` and `git diff` to find every change, including manual edits outside session.
+1. Run `git status` and `git diff` to find every change,
+   including manual edits outside session.
 2. Read changed files when the diff does not reveal intent.
 3. Fold manual edits into the message with an inferred purpose.
-4. Avoid any command that commits or alters repository state while preparing the message.
-5. Replace a message left by another session with one derived from the current diff.
+4. Avoid any command that commits or alters repository state while preparing
+   the message.
+5. Replace a message left by another session with one derived from the
+   current diff.
 6. Update a message this session wrote when the diff changes.

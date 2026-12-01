@@ -40,9 +40,11 @@ export default defineConfig({
 
 Each entry is a source file plus the name used for its output.
 A bare name such as `index` or `utils/math` resolves to `src/index.ts` or `src/utils/math.ts`.
-A path that starts with `.`, carries a file extension, or is absolute resolves from the package root.
+A path that starts with `.`, carries a file extension, or is absolute
+resolves from the package root.
 The object form `{ input, name }` overrides the derived name when the output should differ.
-Library entry names also name declaration files, and every name must be unique across `lib` and `bin`.
+Library entry names also name declaration files,
+and every name must be unique across `lib` and `bin`.
 
 ## Output
 
@@ -68,7 +70,8 @@ resolve during the build. Set `tsconfig` to a path or `false` to change it.
 ## Options
 
 - `packageJson`: parsed manifest or a path; defaults to `<root>/package.json`.
-- `root`: package root for entry and manifest resolution; defaults to `process.cwd()`.
+- `root`: package root for entry and manifest resolution;
+  defaults to `process.cwd()`.
 - `lib`: library entries that emit ESM, CommonJS, and declarations.
 - `bin`: command entries that emit one format.
 - `outDir`: output directory; defaults to `out`.
@@ -79,9 +82,11 @@ resolve during the build. Set `tsconfig` to a path or `false` to change it.
 - `dts`: declaration options, or `false` to skip declaration output.
 - `external`: extra external matchers.
 - `plugins`: plugins for the JavaScript builds.
-- `inputOptions` and `outputOptions`: advanced Rolldown options merged into every build.
+- `inputOptions` and `outputOptions`: advanced Rolldown options merged into
+  every build.
 
 ## Building
 
 Run the package `build` script to generate `out`, then the `test` script to verify it.
-The package builds itself through `defineConfig`, so the local config also serves as a usage example.
+The package builds itself through `defineConfig`,
+so the local config also serves as a usage example.

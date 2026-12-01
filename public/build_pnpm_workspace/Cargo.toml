@@ -17,17 +17,16 @@ napi = ["dep:napi", "dep:napi-derive"]
 
 [dependencies]
 async-channel = "2"
-clap = { version = "4", features = ["derive"] }
-ignore = "0.4"
-napi = { version = "3.16.3", default-features = false, features = [
-  "napi8",
-  "dyn-symbols",
-], optional = true }
-napi-derive = { version = "3.7.2", optional = true }
-serde = { version = "1", features = ["derive"] }
+clap = { workspace = true }
+ignore = { workspace = true }
+napi = { workspace = true, optional = true }
+napi-derive = { workspace = true, optional = true }
+serde = { workspace = true }
 serde_json = "1"
-smol = "2"
+sha2 = "0.10"
+smol = { workspace = true }
 terminal_decorate = { workspace = true }
+thiserror = { workspace = true }
 
 [build-dependencies]
-napi-build = "2.7.0"
+napi-build = { workspace = true }

@@ -23,7 +23,8 @@ Vitest 5 or later is required; the package declares it as a peer dependency.
 - `resolve.tsconfigPaths` is `true`.
 
 Test files are discovered by the Vitest defaults,
-so a single-source test can sit beside its source file and a multi-file behavior test can use `tests`.
+so a single-source test can sit beside its source file,
+and a multi-file behavior test can use `tests`.
 
 Any option in the package config overrides the matching shared default.
 

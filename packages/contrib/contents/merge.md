@@ -10,9 +10,11 @@ resolve conflicts, stage the result, write `.commit`, and let the user commit.
 
 1. Identify the current branch and the branch the user named.
 2. Require a clean working tree; ask the user to commit or stash unrelated changes.
-3. List the extra commits with `git log --oneline HEAD..<branch>` before touching the tree.
+3. List the extra commits with `git log --oneline HEAD..<branch>` before touching
+   the tree.
 4. Read those commits and their diffs; titles alone hide behavior changes.
-5. Stop and ask when the branch is unknown, current, already merged, or adds no commits.
+5. Stop and ask when the branch is unknown, current, already merged,
+   or adds no commits.
 6. Confirm the review gate in [verify.md](verify.md) can run on the merged tree.
 
 ## Rebase Merge
@@ -32,15 +34,22 @@ Run `git merge --no-commit --no-ff <branch>`, then resolve every conflict before
 Use [conflict.md](conflict.md) for each conflict.
 Write a new message in the [commit-message.md](commit-message.md) shape, with these differences.
 
-1. Keep the title shape and lowercase style, using a normal type such as `feat`, `fix`, or `perf`, never `merge`.
-2. Replace the ordered aspect list with an unordered list of every extra commit title.
-3. Above twenty titles, keep the oldest ten, a line with `...`, then the newest ten.
-4. Keep the motivation paragraph, then explain only the important commits under `##`.
-5. State how conflicts were resolved when the resolution changed behavior or design.
+1. Keep the title shape and lowercase style, using a normal type such as
+   `feat`, `fix`, or `perf`, never `merge`.
+2. Replace the ordered aspect list with an unordered list of every extra
+   commit title.
+3. Above twenty titles, keep the oldest ten, a line with `...`,
+   then the newest ten.
+4. Keep the motivation paragraph, then explain only the important commits
+   under `##`.
+5. State how conflicts were resolved when the resolution changed behavior
+   or design.
 
 ## Merge Handoff
 
 1. Leave the resolved merge staged and the working tree free of unresolved paths.
-2. Inspect `git status` and `git diff --cached` for conflict markers and stray files.
+2. Inspect `git status` and `git diff --cached` for conflict markers and
+   stray files.
 3. Write the final message to `.commit` following [commit.md](commit.md).
-4. Do not run `git commit`, a bare `git merge`, `git rebase`, `git reset`, or any history rewrite.
+4. Do not run `git commit`, a bare `git merge`, `git rebase`, `git reset`,
+   or any history rewrite.
