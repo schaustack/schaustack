@@ -7,7 +7,7 @@ use crate::{BuildOptions, build};
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "build_pnpm_workspace",
+    name = "build-pnpm-workspace",
     about = "Build pnpm workspace packages in dependency order.",
     version
 )]

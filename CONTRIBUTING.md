@@ -11,8 +11,9 @@ Run `pnpm guides` to refresh the generated copy from source before reading it.
 - Workspace routing: [.contrib/index.md](.contrib/index.md).
 - Workspace structure: [.contrib/workspace.md](.contrib/workspace.md).
 - Agent rules and commands: [AGENTS.md](AGENTS.md).
-- Shared guide source: [packages/contrib/contents](packages/contrib/contents).
-- Shared routing: [contents/index.md](packages/contrib/contents/index.md).
+- Shared guide source:
+  [public/contrib_guides/contents](public/contrib_guides/contents).
+- Shared routing: [contents/index.md](public/contrib_guides/contents/index.md).
 
 ## AI-Assisted Path
 
@@ -44,7 +45,7 @@ No git hook enforces the gate, so it is a process requirement rather than an aut
 
 ## Guide Changes
 
-Add a shared rule under `packages/contrib/contents` and update its `index.md`.
+Add a shared rule under `public/contrib_guides/contents` and update its `index.md`.
 Add workspace-specific guidance here, in [AGENTS.md](AGENTS.md),
 or in a focused guide under `.contrib`.
 Run `pnpm guides` after a shared change.

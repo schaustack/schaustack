@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - public/*
+  - examples/*
 
 # Shared dependency ranges live in named catalogs:
 #   dep  -> dependencies

@@ -11,6 +11,12 @@ The crate ships a Rust command and a napi-rs binding for Node callers.
 
 ## Usage
 
+`cargo install check_lines` provides the `check-lines` command
+(`check-lines.exe` on Windows).
+On Windows, Cargo may warn about a PDB output filename collision because the
+hyphenated bin name normalizes to the snake_case lib target name.
+The warning only affects debug symbols and does not change the built binary.
+
 Run the Rust command from the repository root.
 It finds `.lines.toml` by walking up from the current directory.
 

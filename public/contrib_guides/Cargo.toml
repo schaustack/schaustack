@@ -1,0 +1,27 @@
+[package]
+name = "contrib_guides"
+description = "Write a shared guide system into a workspace."
+version = "0.0.0"
+edition = { workspace = true }
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "contrib-guides"
+path = "src/main.rs"
+
+[features]
+default = []
+napi = ["dep:napi", "dep:napi-derive"]
+
+[dependencies]
+clap = { workspace = true }
+napi = { workspace = true, optional = true }
+napi-derive = { workspace = true, optional = true }
+serde_json = "1"
+terminal_decorate = { workspace = true }
+thiserror = { workspace = true }
+
+[build-dependencies]
+napi-build = { workspace = true }

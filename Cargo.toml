@@ -4,6 +4,7 @@ members = [
   "crates/*",
   "public/build_pnpm_workspace",
   "public/check_lines",
+  "public/contrib_guides",
   "public/terminal_decorate",
 ]
 

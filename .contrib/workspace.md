@@ -8,20 +8,22 @@ Read this before changing repository structure, naming, or root configuration.
 
 1. `packages/*` holds public npm packages named `@schaustack/*`.
 2. `public/*` holds public npm packages and Rust crates named without a scope.
-3. `crates/*` holds Rust crates named `schaustack_*`.
-4. `packages/contrib/contents` is the shared guide source for the ecosystem.
-5. `.contrib` holds the generated and workspace guide layers.
+3. `examples/*` holds private example packages named `@schaustack/example-*`.
+4. `crates/*` holds Rust crates named `schaustack_*`.
+5. `public/contrib_guides/contents` is the shared guide source for the ecosystem.
+6. `.contrib` holds the generated and workspace guide layers.
 
 ## Package and Crate Naming
 
 1. `packages/xxx` publishes as `@schaustack/xxx`.
 2. `public/xxx-xx` publishes as `xxx-xx`.
-3. `crates/xxx` publishes as `schaustack_xxx`.
-4. `public/xxx_xx` publishes as `xxx_xx`.
-5. A `public/xxx_xx` crate may ship a Node binding named `xxx-xx`.
-6. List every `public` crate in `members` one by one.
-7. Only `crates/*` may use a glob in `members`.
-8. A command entry under `bin/` uses the command name, such as `bin/xxx.js`.
+3. `examples/xxx` stays private as `@schaustack/example-xxx`.
+4. `crates/xxx` publishes as `schaustack_xxx`.
+5. `public/xxx_xx` publishes as `xxx_xx`.
+6. A `public/xxx_xx` crate may ship a Node binding named `xxx-xx`.
+7. List every `public` crate in `members` one by one.
+8. Only `crates/*` may use a glob in `members`.
+9. A command entry under `bin/` uses the command name, such as `bin/xxx.js`.
 
 ## Generated Paths
 
@@ -46,7 +48,7 @@ Read this before changing repository structure, naming, or root configuration.
 1. `@schaustack/rolldown` provides the package Rolldown configuration.
 2. `@schaustack/vitest` provides the shared Vitest defaults.
 3. `@schaustack/tsconfig` provides the TypeScript templates.
-4. `@schaustack/contrib` writes the shared guide layer.
+4. `contrib-guides` writes the shared guide layer.
 5. `build-pnpm-workspace` builds packages in dependency order.
 6. `check-lines` enforces the line and list limits.
 

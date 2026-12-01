@@ -15,6 +15,7 @@
   "[javascript]": { "editor.wordWrap": "wordWrapColumn" },
   "[jsonc]": { "editor.wordWrap": "wordWrapColumn" },
   "[json]": { "editor.wordWrap": "wordWrapColumn" },
+  "[html]": { "editor.wordWrap": "wordWrapColumn" },
   "files.associations": {
     ".commit": "markdown",
     "*.map": "jsonc"
@@ -38,6 +39,7 @@
     "cdylib",
     "clippy",
     "deque",
+    "globset",
     "hexdigit",
     "indegree",
     "inlines",

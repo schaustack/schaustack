@@ -327,6 +327,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "contrib_guides"
+version = "0.0.0"
+dependencies = [
+ "clap",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde_json",
+ "terminal_decorate",
+ "thiserror",
+]
+
+[[package]]
 name = "convert_case"
 version = "0.12.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
