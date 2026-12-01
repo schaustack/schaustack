@@ -17,9 +17,12 @@ They are not a quota, so a crate without a worthwhile test keeps no test module.
 1. For one module, add `#[cfg(test)] mod tests` at the end of that module.
 2. For behavior spanning several modules, use `tests/xxx.rs`.
 3. Name the test after the behavior, not the internal helper it happens to call.
-4. Reach private helpers through the module test,
+4. Keep the name a short, concrete phrase; it should still say what changes.
+5. Add a doc comment when setup or assertions need context the name cannot carry.
+6. Prefer one doc comment on a complex test over inline narration of each step.
+7. Reach private helpers through the module test,
    and public API through integration tests.
-5. Keep fixtures local until a second test module needs them.
+8. Keep fixtures local until a second test module needs them.
 
 ## Running
 

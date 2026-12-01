@@ -85,7 +85,7 @@ mod tests {
     }
 
     #[test]
-    fn builds_dependencies_before_dependents() {
+    fn orders_dependencies_first() {
         let workspace = workspace(vec![
             test_package("a", &["build:self"], &["b"]),
             test_package("b", &["build:self"], &[]),
@@ -96,7 +96,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_dependency_cycles() {
+    fn rejects_cycles() {
         let workspace = workspace(vec![
             test_package("a", &["build:self"], &["b"]),
             test_package("b", &["build:self"], &["a"]),

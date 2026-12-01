@@ -8,7 +8,7 @@
     "fmt": "pnpm fmt:node && pnpm fmt:rust",
     "fmt:node": "oxfmt",
     "fmt:rust": "cargo fmt --all",
-    "gate": "pnpm review && pnpm test",
+    "gate": "pnpm review && pnpm test && pnpm build",
     "lines": "cargo run --quiet -p check_lines --",
     "lines:napi": "check-lines",
     "lint:rust": "cargo clippy --workspace --all-targets -- -D warnings",

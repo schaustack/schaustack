@@ -45,15 +45,19 @@ fn patterns(values: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn literal_matches_directories_and_files() {
+fn matches_literal_paths() {
     assert!(literal_matches("dist", Path::new("dist/a.js")));
     assert!(literal_matches("dist/a.js", Path::new("dist/a.js")));
     assert!(!literal_matches("dist", Path::new("dist2/a.js")));
     assert!(!literal_matches("dist/a.js", Path::new("dist/a.js.map")));
 }
 
+/// Scoped files expand directories and glob patterns.
+///
+/// The literal `dist` expands to every file below it, while `src/*.ts`
+/// matches one level only, and the result is sorted for comparison.
 #[test]
-fn scope_files_expands_directories_and_globs() {
+fn expands_globs_and_dirs() {
     let temp = TempDir::new();
     fs::create_dir_all(temp.path().join("dist/nested")).unwrap();
     fs::write(temp.path().join("dist/a.js"), "a").unwrap();
@@ -68,7 +72,7 @@ fn scope_files_expands_directories_and_globs() {
 }
 
 #[test]
-fn scope_files_applies_literal_negations() {
+fn applies_literal_negations() {
     let temp = TempDir::new();
     fs::create_dir_all(temp.path().join("dist/nested")).unwrap();
     fs::write(temp.path().join("dist/a.js"), "a").unwrap();
@@ -78,7 +82,7 @@ fn scope_files_applies_literal_negations() {
 }
 
 #[test]
-fn scope_files_applies_glob_negations() {
+fn applies_glob_negations() {
     let temp = TempDir::new();
     fs::create_dir_all(temp.path().join("src")).unwrap();
     fs::write(temp.path().join("src/a.ts"), "a").unwrap();
@@ -88,7 +92,7 @@ fn scope_files_applies_glob_negations() {
 }
 
 #[test]
-fn checksum_is_a_sha512_hex_digest() {
+fn hashes_as_sha512() {
     let temp = TempDir::new();
     fs::write(temp.path().join("index.ts"), "export {}\n").unwrap();
     let package = Package {

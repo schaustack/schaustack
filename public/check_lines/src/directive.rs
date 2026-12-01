@@ -145,7 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_line_comment_directives() {
+    fn reads_line_directives() {
         assert_eq!(
             limits("// width:120 count:500\n", &slash(), base()),
             Limits {
@@ -157,7 +157,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_block_comment_directives_across_lines() {
+    fn reads_block_directives() {
         let source = "/*\nwidth: 140\ncount: 40\n*/\nfn main() {}\n";
         assert_eq!(
             limits(source, &slash(), base()),
@@ -169,7 +169,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_custom_html_and_hash_directives() {
+    fn reads_custom_directives() {
         assert_eq!(
             limits("<!-- width:110 -->\n", &mixed(), base()),
             Limits {
@@ -187,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    fn reads_title_and_list_directives() {
+    fn reads_title_and_list() {
         assert_eq!(
             limits("// title: 90 list: 120\n", &slash(), base()),
             Limits {
@@ -199,27 +199,35 @@ mod tests {
     }
 
     #[test]
-    fn ignores_markers_inside_strings() {
+    fn ignores_string_markers() {
         let source = "let a = \"// width:120 count:500\";\nlet b = \"/* width:140 */\";\n";
         assert_eq!(limits(source, &slash(), base()), base());
     }
 
     #[test]
-    fn ignores_markdown_code_fences() {
+    fn ignores_code_fences() {
         let source = "```rust\n// width:120 count:500\n```\n";
         assert_eq!(limits(source, &Markers::markdown(), base()), base());
     }
 
+    /// Directive keys must start a word.
+    ///
+    /// `account:` and `max-width:` contain the key text but not at a word
+    /// boundary, so neither may raise a limit.
     #[test]
-    fn requires_key_word_boundaries() {
+    fn requires_word_boundaries() {
         assert_eq!(
             limits("// account: 500 max-width: 200\n", &slash(), base()),
             base()
         );
     }
 
+    /// Directives only raise limits, never lower them.
+    ///
+    /// Every value in the comment is below the config, so the returned limits
+    /// stay exactly at the starting point.
     #[test]
-    fn directives_only_raise_limits() {
+    fn only_raises_limits() {
         assert_eq!(
             limits("// width:80 count:20 title:30 list:40\n", &slash(), base()),
             base()
@@ -227,7 +235,7 @@ mod tests {
     }
 
     #[test]
-    fn ignores_text_without_a_directive() {
+    fn ignores_plain_comments() {
         assert_eq!(limits("// just a comment\n", &slash(), base()), base());
     }
 }

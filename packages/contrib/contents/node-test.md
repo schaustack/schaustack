@@ -17,8 +17,11 @@ They are not a quota, so a package without a worthwhile test carries no test fil
 1. For one source file, place `xxx.test.ts` beside `xxx.ts`.
 2. For behavior spanning several source files, place `tests/xxx.test.ts`.
 3. Name the test after the behavior, not the internal helper it happens to call.
-4. Import package source through `@/` unless the package documents an exception.
-5. Keep fixture helpers inside the test file until a second test file needs them.
+4. Keep the name a short, concrete phrase; it should still say what changes.
+5. Add a doc comment when setup or assertions need context the name cannot carry.
+6. Prefer one doc comment on a complex test over inline narration of each step.
+7. Import package source through `@/` unless the package documents an exception.
+8. Keep fixture helpers inside the test file until a second test file needs them.
 
 ## Vitest Setup
 

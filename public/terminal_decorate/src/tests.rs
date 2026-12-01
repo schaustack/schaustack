@@ -69,8 +69,12 @@ fn chained_styles_nest() {
     );
 }
 
+/// A shared reset reapplies the outer style.
+///
+/// Bold and dim both reset with `22`, so dim's closing reset also ends bold.
+/// The wrapper must reopen bold to keep nested output correct.
 #[test]
-fn shared_reset_reapplies_outer_style() {
+fn reapplies_shared_reset() {
     assert_eq!(
         "x".bold().dim().to_string(),
         "\x1b[2m\x1b[1mx\x1b[22m\x1b[2m\x1b[22m"
@@ -82,31 +86,43 @@ fn shared_reset_reapplies_outer_style() {
 }
 
 #[test]
-fn different_reset_does_not_reapply() {
+fn keeps_distinct_reset() {
     assert_eq!(
         "x".red().dim().to_string(),
         "\x1b[2m\x1b[31mx\x1b[39m\x1b[22m"
     );
 }
 
+/// Resets inside the wrapped content restore the outer style.
+///
+/// The literal `\x1b[0m` ends the current red run, so the wrapper must emit
+/// red again for the remaining text before applying its own reset.
 #[test]
-fn reset_inside_inner_content_reapplies_outer_style() {
+fn reapplies_after_content_reset() {
     assert_eq!(
         "a\x1b[0mb".red().to_string(),
         "\x1b[31ma\x1b[0m\x1b[31mb\x1b[39m"
     );
 }
 
+/// Escape sequences split across writes are still detected.
+///
+/// `Fragmented` writes the reset as separate `\x1b[`, `0`, and `m` pieces,
+/// so scanning must happen on the flattened string rather than per chunk.
 #[test]
-fn fragmented_inner_sequences_are_scanned() {
+fn scans_fragmented_sequences() {
     assert_eq!(
         wrap(Fragmented, fg("31")).to_string(),
         "\x1b[31ma\x1b[0m\x1b[31mb\x1b[39m"
     );
 }
 
+/// Extended color sequences are not mistaken for a reset.
+///
+/// `38;5;22` selects a 256-color foreground, and its digits must not be read
+/// as a reset that reopens the outer style.
 #[test]
-fn extended_color_index_is_not_a_reset() {
+fn ignores_extended_color_reset() {
     assert_eq!(
         "\x1b[38;5;22mX\x1b[39m".bold().to_string(),
         "\x1b[1m\x1b[38;5;22mX\x1b[39m\x1b[22m"
@@ -114,7 +130,7 @@ fn extended_color_index_is_not_a_reset() {
 }
 
 #[test]
-fn supports_owned_and_borrowed_strings() {
+fn accepts_string_types() {
     assert_eq!(String::from("x").red().to_string(), "\x1b[31mx\x1b[39m");
 
     let owned = String::from("x");

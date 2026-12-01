@@ -16,8 +16,8 @@ Unsupported confidence damages trust more than a known gap.
 ## Review Gate
 
 Run `pnpm gate` from the repository root before preparing a commit.
-It runs the `review` and `test` groups for node, rust, and source line limits,
-and warnings fail the command.
+The gate runs `review`, `test`, and `build` in order, so warnings and a failed
+workspace build both fail the command.
 No git hook enforces the gate, so the rule lives here and applies to every contributor.
 
 ## Diff Review

@@ -4,8 +4,12 @@ fn workspace(packages: Vec<super::Package>) -> Workspace {
     Workspace::from_packages(packages)
 }
 
+/// Build closure skips unbuilt packages and their dependencies.
+///
+/// `a` depends on `b` and `c`; only `b` can build, so the closure includes
+/// `a`, `b`, and the buildable `d` reached through `b`, but not `c`.
 #[test]
-fn closure_skips_unbuilt_packages_and_their_deps() {
+fn skips_unbuilt_packages() {
     let workspace = workspace(vec![
         test_package("a", &["build:self"], &["b", "c"]),
         test_package("b", &["build:self"], &["d"]),
@@ -16,7 +20,7 @@ fn closure_skips_unbuilt_packages_and_their_deps() {
 }
 
 #[test]
-fn closure_stops_at_non_buildable_target() {
+fn stops_at_unbuildable_target() {
     let workspace = workspace(vec![
         test_package("a", &[], &["b"]),
         test_package("b", &["build:self"], &[]),

@@ -38,6 +38,7 @@
     "cdylib",
     "clippy",
     "deque",
+    "hexdigit",
     "indegree",
     "lockfiles",
     "napi",
@@ -54,6 +55,7 @@
     "strikethrough",
     "subpaths",
     "thiserror",
+    "unbuildable",
     "unbuilt",
     "vitest"
   ]

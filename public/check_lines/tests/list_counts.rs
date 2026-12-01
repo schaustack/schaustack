@@ -1,56 +1,11 @@
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+mod common;
 
-use check_lines::{CheckOptions, Issue, IssueKind, check};
+use check_lines::{Issue, IssueKind};
 
-static COUNTER: AtomicU64 = AtomicU64::new(0);
-
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new() -> Self {
-        let unique = format!(
-            "check_lines-lists-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        );
-        let path = std::env::temp_dir().join(unique);
-        fs::create_dir_all(&path).unwrap();
-        Self(path)
-    }
-
-    fn path(&self) -> &Path {
-        &self.0
-    }
-
-    fn write(&self, relative: &str, source: &str) {
-        let path = self.0.join(relative);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).unwrap();
-        }
-        fs::write(path, source).unwrap();
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
+use common::check_report;
 
 fn issues(config: Option<&str>, path: &str, source: &str) -> Vec<Issue> {
-    let temp = TempDir::new();
-    if let Some(config) = config {
-        temp.write(".lines.toml", config);
-    }
-    temp.write(path, source);
-    let report = smol::block_on(check(CheckOptions {
-        root: Some(temp.path().to_path_buf()),
-        config: None,
-    }))
-    .unwrap();
-    report
+    check_report(config, &[(path, source)])
         .checked
         .into_iter()
         .find(|file| file.path == path)
@@ -59,7 +14,7 @@ fn issues(config: Option<&str>, path: &str, source: &str) -> Vec<Issue> {
 }
 
 #[test]
-fn ordered_list_below_default_minimum_is_reported() {
+fn reports_short_ordered_list() {
     let found = issues(None, "README.md", "1. one\n2. two\n");
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].kind, IssueKind::OrderedListCount);
@@ -69,13 +24,13 @@ fn ordered_list_below_default_minimum_is_reported() {
 }
 
 #[test]
-fn ordered_list_inside_default_range_passes() {
+fn accepts_ordered_list_in_range() {
     let found = issues(None, "README.md", "1. one\n2. two\n3. three\n");
     assert!(found.is_empty());
 }
 
 #[test]
-fn ordered_list_above_default_maximum_is_reported() {
+fn reports_long_ordered_list() {
     let source = (1..=10)
         .map(|index| format!("{index}. item\n"))
         .collect::<String>();
@@ -87,13 +42,13 @@ fn ordered_list_above_default_maximum_is_reported() {
 }
 
 #[test]
-fn unordered_list_count_is_disabled_by_default() {
+fn skips_unordered_list_by_default() {
     let found = issues(None, "README.md", "- one\n- two\n");
     assert!(found.is_empty());
 }
 
 #[test]
-fn unordered_list_count_is_checked_when_enabled() {
+fn checks_enabled_unordered_list() {
     let found = issues(
         Some("unordered_list = true\n"),
         "README.md",
@@ -106,7 +61,7 @@ fn unordered_list_count_is_checked_when_enabled() {
 }
 
 #[test]
-fn false_disables_ordered_list_count() {
+fn disables_ordered_list() {
     let found = issues(
         Some("ordered_list = false\n"),
         "README.md",
@@ -116,7 +71,7 @@ fn false_disables_ordered_list_count() {
 }
 
 #[test]
-fn list_count_alias_disables_ordered_list_count() {
+fn accepts_list_count_alias() {
     let found = issues(
         Some("ordered_list_count = false\n"),
         "README.md",
@@ -125,8 +80,13 @@ fn list_count_alias_disables_ordered_list_count() {
     assert!(found.is_empty());
 }
 
+/// Custom bounds replace the default ordered-list range.
+///
+/// The same config first accepts a list that fits the custom range, then
+/// rejects one item past its maximum, so both sides of the range are proven
+/// instead of only the failure path.
 #[test]
-fn custom_list_bounds_replace_the_default_range() {
+fn applies_custom_bounds() {
     let config = "ordered_list_min = 1\nordered_list_max = 2\n";
     let inside = issues(Some(config), "README.md", "1. one\n2. two\n");
     assert!(inside.is_empty());
@@ -136,8 +96,13 @@ fn custom_list_bounds_replace_the_default_range() {
     assert_eq!(found[0].limit, 2);
 }
 
+/// A matching rule can override the global list bounds.
+///
+/// The rule includes only markdown and sets a tighter range than the
+/// defaults, so a two-item list passes here only when the rule config is
+/// applied instead of the global bounds.
 #[test]
-fn rule_overrides_list_count_bounds() {
+fn applies_rule_bounds() {
     let config = r#"
 [[config]]
 name = "docs"
@@ -149,8 +114,13 @@ ordered_list_max = 2
     assert!(found.is_empty());
 }
 
+/// Wrapped, blank, and nested lines stay in one ordered list.
+///
+/// The source mixes continuation lines, a blank line between items, and a
+/// nested list. Counting each visual group separately would fall below the
+/// default minimum, so a pass proves the parser joins them into one list.
 #[test]
-fn nested_wrapped_and_blank_lines_keep_one_list() {
+fn keeps_wrapped_list_together() {
     let source = concat!(
         "1. one that wraps\n",
         "   onto the next line\n\n",
@@ -164,14 +134,14 @@ fn nested_wrapped_and_blank_lines_keep_one_list() {
 }
 
 #[test]
-fn fenced_code_items_are_not_counted() {
+fn skips_fenced_code() {
     let source = "1. one\n2. two\n3. three\n\n```md\n1. hidden\n2. hidden\n```\n";
     let found = issues(None, "README.md", source);
     assert!(found.is_empty());
 }
 
 #[test]
-fn comment_doc_lists_are_counted() {
+fn counts_comment_lists() {
     let found = issues(None, "lib.rs", "/// 1. one\n/// 2. two\n");
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].kind, IssueKind::OrderedListCount);

@@ -258,8 +258,12 @@ mod tests {
         }
     }
 
+    /// Built-in ignore rules hide generated and lock files.
+    ///
+    /// The temp tree places source files next to `node_modules`, `target`,
+    /// `out`, and lockfiles, so only the source paths may survive collection.
     #[test]
-    fn collect_skips_builtin_ignored_paths() {
+    fn skips_ignored_paths() {
         let temp = TempDir::new();
         for dir in ["src", "node_modules/pkg", "target/debug", "out"] {
             fs::create_dir_all(temp.path().join(dir)).unwrap();

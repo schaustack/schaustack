@@ -38,7 +38,13 @@ test("chained styles nest", () => {
   assert.equal(decorate("x").red.dim.toString(), "\u001B[2m\u001B[31mx\u001B[39m\u001B[22m")
 })
 
-test("shared reset reapplies outer style", () => {
+/**
+ * A shared reset reapplies the outer style.
+ *
+ * Bold and dim both reset with `22`, so dim's closing reset also ends bold.
+ * The wrapper must reopen bold to keep nested output correct.
+ */
+test("reapplies shared reset", () => {
   assert.equal(
     decorate("x").bold.dim.toString(),
     "\u001B[2m\u001B[1mx\u001B[22m\u001B[2m\u001B[22m",
@@ -49,15 +55,27 @@ test("shared reset reapplies outer style", () => {
   )
 })
 
-test("different reset does not reapply", () => {
+test("keeps distinct reset", () => {
   assert.equal(decorate("x").red.dim.toString(), "\u001B[2m\u001B[31mx\u001B[39m\u001B[22m")
 })
 
-test("reset inside content reapplies outer style", () => {
+/**
+ * Resets inside the wrapped content restore the outer style.
+ *
+ * The literal `\u001B[0m` ends the current red run, so the wrapper must emit
+ * red again for the remaining text before applying its own reset.
+ */
+test("reapplies after content reset", () => {
   assert.equal(decorate("a\u001B[0mb").red.toString(), "\u001B[31ma\u001B[0m\u001B[31mb\u001B[39m")
 })
 
-test("extended color index is not a reset", () => {
+/**
+ * Extended color sequences are not mistaken for a reset.
+ *
+ * `38;5;22` selects a 256-color foreground, and its digits must not be read
+ * as a reset that reopens the outer style.
+ */
+test("ignores extended color reset", () => {
   assert.equal(
     decorate("\u001B[38;5;22mX\u001B[39m").bold.toString(),
     "\u001B[1m\u001B[38;5;22mX\u001B[39m\u001B[22m",
@@ -75,7 +93,7 @@ test("coerces to a string", () => {
   assert.equal(String(decorate("x").dim), "\u001B[2mx\u001B[22m")
 })
 
-test("the class is available without the factory", () => {
+test("constructs directly", () => {
   assert.equal(new Decorate("x").cyan.toString(), "\u001B[36mx\u001B[39m")
 })
 

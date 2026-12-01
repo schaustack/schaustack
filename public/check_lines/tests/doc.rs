@@ -1,54 +1,11 @@
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+mod common;
 
-use check_lines::{CheckOptions, Issue, IssueKind, check};
+use check_lines::{Issue, IssueKind};
 
-static COUNTER: AtomicU64 = AtomicU64::new(0);
-
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new() -> Self {
-        let unique = format!(
-            "check_lines-doc-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        );
-        let path = std::env::temp_dir().join(unique);
-        fs::create_dir_all(&path).unwrap();
-        Self(path)
-    }
-
-    fn path(&self) -> &Path {
-        &self.0
-    }
-
-    fn write(&self, relative: &str, source: &str) {
-        let path = self.0.join(relative);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).unwrap();
-        }
-        fs::write(path, source).unwrap();
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
+use common::check_report;
 
 fn issues_with(config: &str, path: &str, source: &str) -> Vec<Issue> {
-    let temp = TempDir::new();
-    temp.write(".lines.toml", config);
-    temp.write(path, source);
-    let report = smol::block_on(check(CheckOptions {
-        root: Some(temp.path().to_path_buf()),
-        config: None,
-    }))
-    .unwrap();
-    report
+    check_report(Some(config), &[(path, source)])
         .checked
         .into_iter()
         .find(|file| file.path == path)
@@ -70,7 +27,7 @@ fn kinds(issues: &[Issue]) -> Vec<(u32, IssueKind, u32)> {
 }
 
 #[test]
-fn markdown_checks_titles_and_subtitles() {
+fn checks_markdown_titles() {
     let source = "# A long title\n\n## A long subtitle\n";
     let found = issues(10, 80, "README.md", source);
     assert_eq!(
@@ -80,7 +37,7 @@ fn markdown_checks_titles_and_subtitles() {
 }
 
 #[test]
-fn markdown_checks_list_item_content_width() {
+fn checks_list_width() {
     let source = "- short\n* a list item that is long\n1. ordered item long\n";
     let found = issues(65, 10, "README.md", source);
     assert_eq!(
@@ -90,14 +47,19 @@ fn markdown_checks_list_item_content_width() {
 }
 
 #[test]
-fn markdown_skips_fenced_code_blocks() {
+fn skips_fenced_code() {
     let source = "# visible\n```md\n# hidden heading\n- hidden list item\n```\n";
     let found = issues(5, 5, "README.md", source);
     assert_eq!(kinds(&found), vec![(1, IssueKind::Title, 7)]);
 }
 
+/// Rust doc comments are checked as markdown prose.
+///
+/// Inner `//!` and outer `///` comments both contribute their headings and
+/// list items, so one file reports a title and a list issue on different
+/// source lines.
 #[test]
-fn rust_doc_comments_are_checked_as_markdown() {
+fn checks_rust_docs() {
     let source = "/// # A long title\n/// - a long list item\n//! ## A long subtitle\n";
     let found = issues(10, 10, "lib.rs", source);
     assert_eq!(
@@ -111,7 +73,7 @@ fn rust_doc_comments_are_checked_as_markdown() {
 }
 
 #[test]
-fn line_comments_are_checked_as_markdown() {
+fn checks_line_comments() {
     let source = "// # A long title\n// - a long list item\n";
     let found = issues(10, 10, "app.ts", source);
     assert_eq!(
@@ -120,8 +82,12 @@ fn line_comments_are_checked_as_markdown() {
     );
 }
 
+/// Block comment decoration is stripped before markdown checks.
+///
+/// The leading `*` on continuation lines is decoration, not text, so the
+/// heading and list item widths are measured from the content alone.
 #[test]
-fn block_comments_strip_decoration() {
+fn strips_block_markers() {
     let source = "/**\n * # A long title\n * - a long list item\n */\n";
     let found = issues(10, 10, "lib.rs", source);
     assert_eq!(
@@ -131,7 +97,7 @@ fn block_comments_strip_decoration() {
 }
 
 #[test]
-fn html_comments_are_checked() {
+fn checks_html_comments() {
     let source = "<!--\n# A long title\n- a long list item\n-->\n";
     let found = issues(10, 10, "page.html", source);
     assert_eq!(
@@ -140,8 +106,13 @@ fn html_comments_are_checked() {
     );
 }
 
+/// Custom hash markers are stripped before markdown is parsed.
+///
+/// The config maps Python files to `#` line comments, so the marker and the
+/// heading hashes stay distinct and the reported widths match the text after
+/// the comment marker.
 #[test]
-fn hash_comments_strip_the_comment_marker() {
+fn strips_hash_markers() {
     let config = r##"
 title = 10
 list = 10
@@ -160,14 +131,18 @@ line = ["#"]
     );
 }
 
+/// Closing heading hashes do not count toward title width.
+///
+/// `## Title ##` is five visible characters including the spaces, so it fits
+/// the stricter limit only when the trailing hashes are removed first.
 #[test]
-fn closing_hashes_do_not_count_toward_title_width() {
+fn ignores_closing_hashes() {
     let found = issues(5, 80, "README.md", "## Title ##\n");
     assert!(found.is_empty());
 }
 
 #[test]
-fn trailing_code_comment_is_not_a_doc_line() {
+fn ignores_trailing_comments() {
     let source = "let value = 1; // # A long title\n";
     let found = issues(5, 80, "app.ts", source);
     assert!(found.is_empty());

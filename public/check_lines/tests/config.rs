@@ -1,58 +1,8 @@
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+mod common;
 
-use check_lines::{CheckOptions, CheckReport, FileReport, IssueKind, check};
+use check_lines::{CheckReport, FileReport, IssueKind};
 
-static COUNTER: AtomicU64 = AtomicU64::new(0);
-
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new() -> Self {
-        let unique = format!(
-            "check_lines-config-{}-{}",
-            std::process::id(),
-            COUNTER.fetch_add(1, Ordering::Relaxed)
-        );
-        let path = std::env::temp_dir().join(unique);
-        fs::create_dir_all(&path).unwrap();
-        Self(path)
-    }
-
-    fn path(&self) -> &Path {
-        &self.0
-    }
-
-    fn write(&self, relative: &str, source: &str) {
-        let path = self.0.join(relative);
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent).unwrap();
-        }
-        fs::write(path, source).unwrap();
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.0);
-    }
-}
-
-fn report(config: Option<&str>, files: &[(&str, &str)]) -> CheckReport {
-    let temp = TempDir::new();
-    if let Some(config) = config {
-        temp.write(".lines.toml", config);
-    }
-    for (path, source) in files {
-        temp.write(path, source);
-    }
-    smol::block_on(check(CheckOptions {
-        root: Some(temp.path().to_path_buf()),
-        config: None,
-    }))
-    .unwrap()
-}
+use common::check_report;
 
 fn file<'a>(report: &'a CheckReport, path: &str) -> &'a FileReport {
     report
@@ -69,23 +19,27 @@ fn has_issue(report: &CheckReport, path: &str, kind: IssueKind) -> bool {
         .any(|issue| issue.kind == kind)
 }
 
-#[test]
-fn default_config_checks_every_file() {
-    let found = report(
-        None,
-        &[("src/lib.rs", "fn main() {}\n"), ("README.md", "# Title\n")],
-    );
-    let paths = found
+fn checked_paths(report: &CheckReport) -> Vec<&str> {
+    report
         .checked
         .iter()
         .map(|file| file.path.as_str())
-        .collect::<Vec<_>>();
+        .collect()
+}
+
+#[test]
+fn checks_all_files_by_default() {
+    let found = check_report(
+        None,
+        &[("src/lib.rs", "fn main() {}\n"), ("README.md", "# Title\n")],
+    );
+    let paths = checked_paths(&found);
     assert!(paths.contains(&"src/lib.rs"));
     assert!(paths.contains(&"README.md"));
 }
 
 #[test]
-fn global_excludes_apply_to_every_rule() {
+fn applies_global_excludes() {
     let config = r#"
 exclude = ["**/*.lock"]
 
@@ -93,21 +47,22 @@ exclude = ["**/*.lock"]
 name = "all"
 include = ["**/*"]
 "#;
-    let found = report(
+    let found = check_report(
         Some(config),
         &[("src/lib.rs", "fn main() {}\n"), ("generated.lock", "x\n")],
     );
-    let paths = found
-        .checked
-        .iter()
-        .map(|file| file.path.as_str())
-        .collect::<Vec<_>>();
+    let paths = checked_paths(&found);
     assert!(paths.contains(&"src/lib.rs"));
     assert!(!paths.contains(&"generated.lock"));
 }
 
+/// The first matching rule wins for nested and root files alike.
+///
+/// Both `**/*.rs` and `**/*` match Rust files, so the Rust rule must win at
+/// the root and inside `src`. A TypeScript file still falls through to the
+/// catch-all rule with its wider limit.
 #[test]
-fn first_matching_rule_wins_and_globs_match_nested_and_root_files() {
+fn prefers_first_matching_rule() {
     let config = r#"
 [[config]]
 name = "rust"
@@ -119,7 +74,7 @@ name = "all"
 include = ["**/*"]
 "#;
     let long = "fn main() { let value = 1; }\n";
-    let found = report(
+    let found = check_report(
         Some(config),
         &[("src/lib.rs", long), ("lib.rs", long), ("src/app.ts", long)],
     );
@@ -134,8 +89,12 @@ include = ["**/*"]
     assert_eq!(typescript.width_limit, 100);
 }
 
+/// Globs match at any depth and ignore case by default.
+///
+/// `readme.md` must match both the root and `docs/` copies under different
+/// casing, while the catch-all rule still handles unrelated source files.
 #[test]
-fn patterns_match_at_any_depth_and_ignore_case_by_default() {
+fn matches_any_depth_and_case() {
     let config = r#"
 [[config]]
 name = "readme"
@@ -145,7 +104,7 @@ include = ["readme.md"]
 name = "all"
 include = ["*"]
 "#;
-    let found = report(
+    let found = check_report(
         Some(config),
         &[
             ("README.md", "a line\n"),
@@ -160,7 +119,7 @@ include = ["*"]
 }
 
 #[test]
-fn nested_matching_can_be_disabled() {
+fn disables_nested_matching() {
     let config = r#"
 nested = false
 
@@ -172,7 +131,7 @@ include = ["readme.md"]
 name = "all"
 include = ["**/*"]
 "#;
-    let found = report(
+    let found = check_report(
         Some(config),
         &[("readme.md", "a line\n"), ("docs/readme.md", "a line\n")],
     );
@@ -181,7 +140,7 @@ include = ["**/*"]
 }
 
 #[test]
-fn case_insensitive_matching_can_be_disabled() {
+fn disables_case_matching() {
     let config = r#"
 case_insensitive = false
 
@@ -193,7 +152,7 @@ include = ["readme.md"]
 name = "all"
 include = ["**/*"]
 "#;
-    let found = report(
+    let found = check_report(
         Some(config),
         &[
             ("other/readme.md", "a line\n"),
@@ -205,31 +164,20 @@ include = ["**/*"]
 }
 
 #[test]
-fn default_comment_markers_cover_common_file_types() {
+fn covers_default_markers() {
     let config = "title = 10\nordered_list = false\nunordered_list = false\n";
-    let found = report(
-        Some(config),
-        &[
-            ("lib.rs", "/// # A long title\n"),
-            ("app.ts", "// # A long title\n"),
-            ("package.json", "// # A long title\n"),
-            ("config.yaml", "# # A long title\n"),
-            ("Cargo.toml", "# # A long title\n"),
-            ("app.properties", "# # A long title\n"),
-            (".gitignore", "# # A long title\n"),
-            ("page.html", "<!--\n# A long title\n-->\n"),
-        ],
-    );
-    for path in [
-        "lib.rs",
-        "app.ts",
-        "package.json",
-        "config.yaml",
-        "Cargo.toml",
-        "app.properties",
-        ".gitignore",
-        "page.html",
-    ] {
+    let files = [
+        ("lib.rs", "/// # A long title\n"),
+        ("app.ts", "// # A long title\n"),
+        ("package.json", "// # A long title\n"),
+        ("config.yaml", "# # A long title\n"),
+        ("Cargo.toml", "# # A long title\n"),
+        ("app.properties", "# # A long title\n"),
+        (".gitignore", "# # A long title\n"),
+        ("page.html", "<!--\n# A long title\n-->\n"),
+    ];
+    let found = check_report(Some(config), &files);
+    for (path, _) in files {
         assert!(
             has_issue(&found, path, IssueKind::Title),
             "missing title issue for {path}"
@@ -237,8 +185,13 @@ fn default_comment_markers_cover_common_file_types() {
     }
 }
 
+/// Custom comment markers add new types and override existing defaults.
+///
+/// Python gains `#` line comments, Rust switches from `///` to `#` for this
+/// config, and TypeScript keeps its default `//` marker, so all three files
+/// report the title issue with the effective marker set.
 #[test]
-fn custom_comment_markers_extend_or_override_defaults() {
+fn extends_and_overrides_markers() {
     let config = r##"
 title = 10
 ordered_list = false
@@ -253,7 +206,7 @@ include = ["**/*.rs"]
 line = ["#"]
 "##;
     let source = "# # A long title\n";
-    let found = report(
+    let found = check_report(
         Some(config),
         &[
             ("script.py", source),
@@ -269,10 +222,14 @@ line = ["#"]
     }
 }
 
+/// Markdown reads width directives from HTML comments.
+///
+/// The directive raises the width to 120 before the long prose line is
+/// measured, so no width issue is reported even though the config sets ten.
 #[test]
-fn markdown_reads_directives_from_html_comments() {
+fn reads_markdown_directives() {
     let config = "width = 10\nordered_list = false\nunordered_list = false\n";
     let source = "<!-- width: 120 -->\nthis line is longer than ten characters\n";
-    let found = report(Some(config), &[("README.md", source)]);
+    let found = check_report(Some(config), &[("README.md", source)]);
     assert!(!has_issue(&found, "README.md", IssueKind::Width));
 }
