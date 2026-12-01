@@ -26,6 +26,8 @@ They are not a quota, so a crate without a worthwhile test keeps no test module.
 
 ## Running
 
-1. Run `cargo test --workspace` or `pnpm test:rust` from the repository root.
-2. Run `cargo test -p xxx_xx` inside a crate while iterating.
-3. Keep test output free of warnings; Clippy runs with `-D warnings`.
+1. Run `cargo test --workspace` or the workspace Rust test command.
+2. Run `cargo test -p <crate>` inside a crate while iterating.
+3. Keep test output free of warnings; Clippy warnings fail when denied.
+
+The workspace guide lists the exact test command.

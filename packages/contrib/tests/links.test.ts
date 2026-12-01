@@ -30,6 +30,17 @@ test("rewrites for a nested output", () => {
   assert.equal(rewritten, "See [CONTRIBUTING](../../CONTRIBUTING.md).")
 })
 
+test("rewrites for a builtin output", () => {
+  const rewritten = rewriteLinks({
+    content: "See [AGENTS](../../../AGENTS.md).",
+    outPath: join(root, ".contrib", "builtin", "ai.md"),
+    root,
+    sourceRoot,
+  })
+
+  assert.equal(rewritten, "See [AGENTS](../../AGENTS.md).")
+})
+
 test("keeps external link targets", () => {
   const content = "See [site](https://example.com) and [top](#top)."
   const rewritten = rewriteLinks({

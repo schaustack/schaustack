@@ -2,8 +2,8 @@
 
 Read this guide before every task; these rules override any other guide.
 They exist because an agent under time pressure may skip a guide,
-so the critical rules stay in the shared guide system instead of a local file.
-When in doubt, follow these over every other instruction in the repository.
+so the critical rules stay in the guide system instead of a chat message.
+When in doubt, follow these over every other instruction in the workspace.
 
 1. Never commit, amend, rebase, push, or rewrite history; humans own commits.
 2. Prepare commits, merges, and squashes only to the pre-commit state;

@@ -15,10 +15,11 @@ Unsupported confidence damages trust more than a known gap.
 
 ## Review Gate
 
-Run `pnpm gate` from the repository root before preparing a commit.
-The gate runs `review`, `test`, and `build` in order, so warnings and a failed
+Run the workspace review gate before preparing a commit.
+The gate usually chains review, test, and build, so warnings and a failed
 workspace build both fail the command.
 No git hook enforces the gate, so the rule lives here and applies to every contributor.
+Use the workspace guide for the exact command and its parts.
 
 ## Diff Review
 

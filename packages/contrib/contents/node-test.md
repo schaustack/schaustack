@@ -26,13 +26,14 @@ They are not a quota, so a package without a worthwhile test carries no test fil
 ## Vitest Setup
 
 1. Add `vitest.config.ts` only when a package has tests.
-2. Import `defineConfig` from `@schaustack/vitest` and pass only
+2. Import the workspace Vitest helper when one exists, and pass only
    package-specific options.
 3. The shared config sets the node environment and enables tsconfig
    `paths` resolution.
 4. The root `vitest.config.ts` discovers child configs,
    so do not list packages twice.
-5. Run `pnpm test:node` from the repository root,
+5. Run the workspace Node test command from the repository root,
    which builds shared configs first.
-6. Run `pnpm test` inside a package only after a workspace build has produced
-   those configs.
+6. Run a package test only after a workspace build has produced those configs.
+
+The workspace guide lists the exact test command.

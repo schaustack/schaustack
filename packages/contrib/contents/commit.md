@@ -20,7 +20,7 @@ Never leave an old message in place when the pending diff no longer matches it.
 
 1. Confirm the change belongs to the current task and unrelated files
    stay unstaged.
-2. Run `pnpm gate` as described in [verify.md](verify.md),
+2. Run the workspace review gate described in [verify.md](verify.md),
    or state why it cannot run.
 3. Write or update one message from [commit-message.md](commit-message.md)
    in `.commit`.

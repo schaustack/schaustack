@@ -1,38 +1,55 @@
 # Bootstrap
 
-A project reuses the guide system by keeping two thin files at its root.
-The guides themselves live in the generated `.contrib` directory,
-which `pnpm install` creates from the `@schaustack/contrib` package.
-Keeping the root files minimal lets the shared set change without edits.
+A project reuses the guide system by adding the package and keeping its own
+workspace rules in the root files.
+The package writes shared guides into `.contrib/builtin`.
+Everything else under `.contrib` stays local to the workspace and is committed.
+The split lets the shared set change without overwriting local customizations.
 
 ## Install
 
 1. Add `@schaustack/contrib` to the project dev dependencies.
 2. Add `"prepare": "contrib"` to the root package scripts.
-3. Run `pnpm install` to generate `.contrib`.
+3. Add `.contrib/builtin/` to the project `.gitignore`.
+4. Run `pnpm install` to generate the shared guides.
+5. Commit the bootstrap files and any workspace guides under `.contrib`.
+
+## Updating
+
+Bump the `@schaustack/contrib` version and run `pnpm install` again.
+The prepare script rewrites `.contrib/builtin` and leaves workspace files alone.
+An upgrade also retires unchanged copies from the old flat layout,
+while an edited copy stays in place for review.
+A project that tracks the package source instead runs its own refresh command
+before reading generated guides.
+Read the shared `invariants.md` before reading any other generated guide.
 
 ## Agent File
 
-The agent bootstrap loads the invariants first and the routing table second.
-Update both paths when the output directory is not `.contrib`.
+The agent file loads the shared invariants first and the router second.
+It also carries workspace rules and commands that do not belong in the package.
+Update the paths when the output directory is not `.contrib/builtin`.
 
 ```md
 # Agent Guide
 
-This file is the bootstrap for the shared guide system.
-Read `.contrib/invariants.md` first; those rules override every guide.
+This workspace uses a two-layer guide system.
+Shared guides are generated into `.contrib/builtin` and are ignored by git.
+Workspace rules and commands live in this file and in `.contrib`.
+
+Read `.contrib/builtin/invariants.md` first; those rules override every guide.
 Then read `.contrib/index.md` and load only the guide for the current task.
-If `.contrib` is missing, run `pnpm install` before continuing.
+If `.contrib/builtin` is missing, run `pnpm install`.
 ```
 
 ## Contributing File
 
-The human bootstrap points at the contribution workflow and the routing table.
+The human file points at the workspace router and the structure guide.
 
 ```md
 # Contributing
 
-Install dependencies first; `pnpm install` writes the shared guides to `.contrib`.
-Read `.contrib/contributing.md` for the workflow.
-Use `.contrib/index.md` to find the guide for the current task.
+Run `pnpm install` first; it writes the shared guides to `.contrib/builtin`.
+Read `.contrib/index.md` for workspace routing.
+Workspace structure and naming live in `.contrib/workspace.md`.
 ```

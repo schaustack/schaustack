@@ -3,5 +3,5 @@
   "semi": false,
   "sortImports": { "newlinesBetween": false },
   "sortPackageJson": { "sortScripts": true },
-  "ignorePatterns": ["Cargo.lock", "pnpm-lock.yaml"]
+  "ignorePatterns": ["Cargo.lock", "pnpm-lock.yaml", ".contrib/builtin"]
 }

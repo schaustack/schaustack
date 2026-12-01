@@ -1,24 +1,51 @@
 # Contributing
 
 Thanks for contributing to SchauStack.
-This workspace contains the guide source, so you can read the guides from a
-checkout or a Git hosting platform without generating the shared copy first.
-`pnpm install` still writes `.contrib` for tools that read the generated set.
+Workspace rules and commands live in [AGENTS.md](AGENTS.md).
+Workspace structure and naming live in [.contrib/workspace.md](.contrib/workspace.md).
+Shared guides are generated into `.contrib/builtin` by `pnpm install`.
+Run `pnpm guides` to refresh the generated copy from source before reading it.
 
-## Source Guides
+## Start Here
 
-The source lives in [packages/contrib/contents](packages/contrib/contents).
-These links work in a checkout and on Git hosting platforms:
+- Workspace routing: [.contrib/index.md](.contrib/index.md).
+- Workspace structure: [.contrib/workspace.md](.contrib/workspace.md).
+- Agent rules and commands: [AGENTS.md](AGENTS.md).
+- Shared guide source: [packages/contrib/contents](packages/contrib/contents).
+- Shared routing: [contents/index.md](packages/contrib/contents/index.md).
 
-- Routing: [index.md](packages/contrib/contents/index.md).
-- Workflow: [contributing.md](packages/contrib/contents/contributing.md).
-- Rules: [invariants.md](packages/contrib/contents/invariants.md).
-- AI practice: [ai.md](packages/contrib/contents/ai.md).
+## AI-Assisted Path
 
-## Generated Guides
+AI agents are good at the mechanical parts:
+reading rules, running checks, and drafting commit messages.
+The agent loads the guides it needs from [.contrib/index.md](.contrib/index.md),
+so your own time goes to review and direction.
+That split keeps the process cheap without hiding decisions from you.
 
-`pnpm install` writes the same set into `.contrib`.
-Use `.contrib/index.md` for routing and `.contrib/contributing.md` for the
-workflow after install.
-A project that only consumes the package keeps this file as a thin bootstrap
-that points at the generated guides.
+1. Open the repository in a tool that loads the root `AGENTS.md`.
+2. Give one scoped task per session, with a clear goal and acceptance criteria.
+3. Skim [ai.md](.contrib/builtin/ai.md) for practices that get good results.
+4. Review `git diff` yourself; do not trust a summary alone.
+5. Stage reviewed files with `git add`, or stage everything with `git add -A`.
+6. Run `git commit -F .commit` once the staged diff looks right.
+
+## Traditional Path
+
+You can contribute without any AI tool.
+Read only what the current task needs instead of everything at once.
+[.contrib/index.md](.contrib/index.md) maps each workspace scenario to its guide.
+Use [builtin/index.md](.contrib/builtin/index.md) for shared workflow guides.
+
+## Before Commit
+
+Run `pnpm gate` from the repository root before staging a commit.
+[AGENTS.md](AGENTS.md) lists the gate parts and focused alternatives.
+No git hook enforces the gate, so it is a process requirement rather than an automatic block.
+
+## Guide Changes
+
+Add a shared rule under `packages/contrib/contents` and update its `index.md`.
+Add workspace-specific guidance here, in [AGENTS.md](AGENTS.md),
+or in a focused guide under `.contrib`.
+Run `pnpm guides` after a shared change.
+Never edit `.contrib/builtin`; the next run replaces it.

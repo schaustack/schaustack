@@ -3,7 +3,7 @@ import { decorate } from "terminal-decorate"
 import { guides, sourceRoot } from "./guides.ts"
 import { writeGuides } from "./write.ts"
 
-const defaultOutDir = ".contrib"
+const defaultOutDir = ".contrib/builtin"
 
 /**
  * Writes the bundled guide set and reports each created file.

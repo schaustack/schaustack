@@ -1,50 +1,67 @@
 # @schaustack/contrib
 
 Contributor guides for SchauStack and the command that installs them.
-The package holds the shared guide system, and a CLI that writes it into `.contrib`.
-Root `AGENTS.md` and `CONTRIBUTING.md` are thin bootstraps that point at the guides.
-Process documentation lives in the guide system rather than the root files.
+The package owns the shared guide set and a CLI that writes it into `.contrib/builtin`.
+Workspace-specific rules live in the consuming project's root files and `.contrib`.
+Root `AGENTS.md` and `CONTRIBUTING.md` are entry points, not just bootstraps.
 
 ## Guide Set
 
-[contents/index.md](contents/index.md) maps each situation to one guide.
+[contents/index.md](contents/index.md) maps each shared situation to one guide.
 Read only the entry for the current task.
-The list below groups the guides by the part of the workflow they cover.
+The shared set covers layout, tests, source, git, commit, merge, prose, and AI practice.
+Repository names, commands, and configuration stay in the consuming project.
 
-1. `invariants.md`, `index.md`, and `contributing.md` cover the always-loaded
-   rules, routing, and contribution workflow.
-2. `bootstrap.md` covers the root files for a new project.
-3. `code.md`, `cargo.md`, and `node.md` cover source, Cargo manifests,
-   and pnpm conventions.
-4. `verify.md`, `git.md`, `commit.md`, and `commit-message.md` cover checks
-   and commits.
-5. `merge.md`, `squash.md`, and `conflict.md` cover branch integration.
-6. `markdown.md`, `tone.md`, and `ask.md` cover prose and unclear requests.
-7. `subtask.md`, `editor.md`, and `ai.md` cover follow-ups, editor config,
-   and AI practice.
+1. `invariants.md` and `index.md` cover always-loaded rules and shared routing.
+2. `bootstrap.md` covers installing the system in a new project.
+3. `node.md` and `cargo.md` cover package and crate conventions.
+4. `node-test.md` and `cargo-test.md` cover test placement and setup.
+5. `code.md`, `verify.md`, and `git.md` cover source, checks, and state changes.
+6. `commit.md` and `commit-message.md` cover commit prep and wording.
+7. `merge.md`, `squash.md`, and `conflict.md` cover branch integration.
+8. `markdown.md`, `tone.md`, `ask.md`, and `subtask.md` cover prose and requests.
+9. `ai.md` and `editor.md` cover AI practice and editor ownership.
 
 ## Command
 
-The `contrib` command writes every guide into `.contrib` at the current
-working directory. The location resolves from the caller, so a prepare script
-at a workspace root can install the set without passing a path.
+The `contrib` command writes the bundled guides into `.contrib/builtin`
+at the current working directory.
+The location resolves from the caller, so a prepare script at a workspace root
+can install the set without passing a path.
 
 ```sh
 contrib
-contrib --outdir .contrib
+contrib --outdir .contrib/builtin
 ```
 
 `--outdir` selects another directory.
 Each run creates the directory, writes the guides, and prints one line per file.
 A hidden `.contrib.json` manifest records the set, so a later run removes guides
 that the package no longer contains while leaving unrelated files alone.
+The writer also retires a flat guide set left by a pre-`builtin` layout once.
+It removes only files that still match the current shared guide, so an edited
+or outdated file stays in place for the workspace owner to review.
 Links to files outside the guide set are rewritten to resolve from the new location.
+
+## Layers
+
+Shared guides are generated into `.contrib/builtin` and should be ignored by git.
+That directory is the only managed path, so everything else under `.contrib`
+is workspace-owned, committed, and safe to edit.
+A consuming project can keep the local layer small: a routing index plus a
+structure guide is enough when the root agent and contributing files already
+carry the workspace rules and commands.
+A version bump changes only the generated layer on the next install,
+and the workspace layer stays untouched by that update.
+A project that owns the package source can add a refresh script;
+the SchauStack root uses `pnpm guides` to rebuild the local CLI before reading
+the generated set.
 
 ## Prepare Script
 
 Add `@schaustack/contrib` to the workspace dev dependencies and call the
 command from the root prepare script. `pnpm install` then creates the guide
-files even when the source package is not present.
+files even when the package source is not present.
 
 ```json
 {
@@ -59,10 +76,12 @@ files even when the source package is not present.
 
 ## Bootstrap
 
-A project keeps `AGENTS.md` and `CONTRIBUTING.md` at its root as thin bootstraps.
-`AGENTS.md` loads `.contrib/invariants.md` and then `.contrib/index.md`.
-`CONTRIBUTING.md` points at `.contrib/contributing.md` and `.contrib/index.md`.
-[contents/bootstrap.md](contents/bootstrap.md) holds the full templates
+A project keeps `AGENTS.md` and `CONTRIBUTING.md` at its root.
+They carry the workspace-specific rules, commands, and human workflow that
+do not belong in the shared package.
+Both point at `.contrib/index.md` for routing and at `.contrib/workspace.md`
+when the project keeps a structure guide.
+[contents/bootstrap.md](contents/bootstrap.md) holds the templates
 and the note for a custom output directory.
 
 ## Embedded Content

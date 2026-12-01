@@ -1,12 +1,12 @@
 # Editor
 
 Read this when a task touches editor configuration.
-The repository shares VS Code settings only, and agents leave editor preferences to humans.
+A workspace shares VS Code settings only, and agents leave editor preferences to humans.
 Both rules keep the workspace predictable across different machines and tools.
 
 ## Editor Policy
 
-Only VS Code configuration is shared with the repository.
+Only VS Code configuration is shared with the workspace.
 Local settings for other editors stay ignored,
 so they cannot interfere with contributors who use different tools.
 

@@ -12,6 +12,7 @@
     "vitest"
   ],
   "env": { "node": true },
+  "ignorePatterns": [".contrib/builtin"],
   "options": { "denyWarnings": true, "typeAware": true, "typeCheck": true },
   "rules": {
     "typescript/consistent-return": "off",

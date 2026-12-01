@@ -1,6 +1,6 @@
 # Code
 
-Read this before editing source; the repository is a monorepo for TypeScript and Rust tooling.
+Read this before editing source in a TypeScript or Rust workspace.
 Check the target package before assuming conventions.
 Existing patterns win over personal preference, so inspect neighboring files first.
 

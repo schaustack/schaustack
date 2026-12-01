@@ -1,6 +1,8 @@
 # Every git-visible file is checked with the default limits.
 # README files may use up to 500 lines.
-# Built-in ignores skip lockfiles and generated directories.
+# Generated guides and lockfiles are skipped.
+
+exclude = [".contrib/builtin/**"]
 
 [[config]]
 name = "readme"

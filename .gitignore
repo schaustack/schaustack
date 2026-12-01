@@ -13,7 +13,7 @@ Desktop.ini
 .commit
 
 # Generated guide system.
-.contrib
+.contrib/builtin/
 
 # Node.
 node_modules
