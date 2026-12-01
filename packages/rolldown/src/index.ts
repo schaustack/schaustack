@@ -6,6 +6,7 @@ import { assertUniqueNames, resolveEntries, type ResolvedEntry } from "./entries
 import { externalize } from "./external.ts"
 import type { PackageJson, RolldownConfig } from "./types.ts"
 
+export { cleanDir } from "./clean.ts"
 export type { Entry, PackageJson, RolldownConfig } from "./types.ts"
 
 const defaultOutDir = "out"
