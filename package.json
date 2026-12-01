@@ -12,6 +12,7 @@
     "lines": "cargo run --quiet -p check_lines --",
     "lines:napi": "check-lines",
     "lint:rust": "cargo clippy --workspace --all-targets -- -D warnings",
+    "prepare": "pnpm -r --filter @schaustack/contrib... run --if-present build:self && contrib",
     "review": "pnpm review:node && pnpm review:rust && pnpm review:lines",
     "review:lines": "cargo run --quiet -p check_lines --",
     "review:node": "oxfmt --check && oxlint --no-error-on-unmatched-pattern",
@@ -21,12 +22,14 @@
     "test:rust": "cargo test --workspace"
   },
   "devDependencies": {
+    "@schaustack/contrib": "workspace:*",
     "@schaustack/tsconfig": "workspace:*",
     "@types/node": "catalog:dev",
     "build-pnpm-workspace": "workspace:*",
     "check-lines": "workspace:*",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
+    "tsrs": "7.1.0-beta.tsrs6",
     "typescript": "catalog:dev",
     "vitest": "catalog:dev"
   }

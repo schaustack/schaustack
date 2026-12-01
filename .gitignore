@@ -12,6 +12,9 @@ Desktop.ini
 # Generated commit message.
 .commit
 
+# Generated guide system.
+.contrib
+
 # Node.
 node_modules
 out

@@ -5,6 +5,12 @@ Load only the entry that matches current task;
 every guide stays short and covers one situation.
 Links below are relative to this directory.
 
+## Start Here
+
+- Always-loaded rules: [invariants.md](invariants.md).
+- Contribution workflow: [contributing.md](contributing.md).
+- New project setup: [bootstrap.md](bootstrap.md).
+
 ## Layout and Tooling
 
 - Node and pnpm packages: [node.md](node.md).

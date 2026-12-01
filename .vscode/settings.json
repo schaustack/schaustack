@@ -40,6 +40,7 @@
     "deque",
     "hexdigit",
     "indegree",
+    "inlines",
     "lockfiles",
     "napi",
     "oneline",
@@ -55,6 +56,7 @@
     "strikethrough",
     "subpaths",
     "thiserror",
+    "tsrs",
     "unbuildable",
     "unbuilt",
     "vitest"
