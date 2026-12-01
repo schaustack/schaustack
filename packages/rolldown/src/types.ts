@@ -32,8 +32,12 @@ export type Entry =
     }
 
 export type RolldownConfig = {
+  /** Asset file name pattern. Defaults to `assets/[hash][extname]`. */
+  assetFileNames?: string
   /** Command entries. Each entry emits only the format selected by the package type. */
   bin?: readonly Entry[]
+  /** Chunk file name pattern. Defaults to `chunks/[hash].js`. */
+  chunkFileNames?: string
   /** Declaration options, or `false` to skip declaration output for library entries. */
   dts?: boolean | Omit<DtsOptions, "dtsOnly">
   /**
@@ -50,7 +54,16 @@ export type RolldownConfig = {
   /** Output directory. Defaults to `out`. */
   outDir?: string
   /** Advanced output options merged into every generated build. */
-  outputOptions?: Omit<OutputOptions, "dir" | "entryFileNames" | "format" | "minify" | "sourcemap">
+  outputOptions?: Omit<
+    OutputOptions,
+    | "assetFileNames"
+    | "chunkFileNames"
+    | "dir"
+    | "entryFileNames"
+    | "format"
+    | "minify"
+    | "sourcemap"
+  >
   /** Parsed manifest, or a path to one. Defaults to `<root>/package.json`. */
   packageJson?: PackageJson | string
   /** Expected runtime platform. Defaults to `node`. */

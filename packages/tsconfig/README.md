@@ -9,9 +9,11 @@ The package publishes JSON only and exposes no JavaScript entry point.
 
 1. `tsconfig.base.json` sets the target, module resolution, strictness,
    and no-emit policy.
-2. `tsconfig.node.json` extends base and adds Node type definitions for code that
+2. `tsconfig.web.json` extends base and adds browser libraries
+   with no ambient types.
+3. `tsconfig.node.json` extends base and adds Node type definitions for code that
    runs in Node.
-3. `tsconfig.lib.json` extends node and adds declaration settings for
+4. `tsconfig.lib.json` extends node and adds declaration settings for
    Rolldown packages.
 
 Templates live under `src` as `tsconfig.*.json` files.

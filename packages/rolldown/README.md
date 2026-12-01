@@ -53,6 +53,9 @@ For a package with `"type": "commonjs"` or no type, library ESM uses `.mjs` and 
 Declarations always use `.d.ts`, and every artifact lands under `out` by default.
 Command entries emit only one format: ESM for module packages and CommonJS for commonjs packages.
 A command named `cli` therefore writes `out/cli.js`, which the manifest `bin` field should point at.
+Entry names stay stable, while shared chunks write to `out/chunks/[hash].js`
+and assets write to `out/assets/[hash][extname]`;
+`chunkFileNames` and `assetFileNames` change those patterns.
 Source maps and minification are written by default, and `minify: false` skips minification.
 
 ## Externals
@@ -75,6 +78,8 @@ resolve during the build. Set `tsconfig` to a path or `false` to change it.
 - `lib`: library entries that emit ESM, CommonJS, and declarations.
 - `bin`: command entries that emit one format.
 - `outDir`: output directory; defaults to `out`.
+- `chunkFileNames`: shared chunk names; defaults to `chunks/[hash].js`.
+- `assetFileNames`: asset names; defaults to `assets/[hash][extname]`.
 - `sourcemap`: write source maps; defaults to `true`.
 - `minify`: minify JavaScript output; defaults to `true`.
 - `platform`: expected runtime platform; defaults to `node`.

@@ -29,7 +29,9 @@ test("merges advanced options", () => {
   assert.equal(esm.tsconfig, true)
   assert.ok(matches(patternsOf(esm), "virtual:module"))
   assert.deepEqual(outputOf(esm), {
+    assetFileNames: "assets/[hash][extname]",
     banner: "#!/usr/bin/env node",
+    chunkFileNames: "chunks/[hash].js",
     dir: "dist",
     entryFileNames: "[name].js",
     format: "esm",
@@ -48,6 +50,20 @@ test("accepts tsconfig", () => {
   })
 
   assert.equal(esm.tsconfig, "tsconfig.build.json")
+})
+
+test("customizes chunk and asset names", () => {
+  const root = fixture({ type: "module" }, { "src/index.ts": "export {}\n" })
+  const [esm] = defineConfig({
+    root,
+    lib: ["index"],
+    dts: false,
+    chunkFileNames: "chunks/[name]-[hash].js",
+    assetFileNames: "media/[name]-[hash][extname]",
+  })
+
+  assert.equal(outputOf(esm).chunkFileNames, "chunks/[name]-[hash].js")
+  assert.equal(outputOf(esm).assetFileNames, "media/[name]-[hash][extname]")
 })
 
 test("rejects missing entries", () => {

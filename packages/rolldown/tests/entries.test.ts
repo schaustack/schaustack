@@ -4,6 +4,14 @@ import { test } from "vitest"
 import { defineConfig } from "../src/index.ts"
 import { fixture, outputOf } from "./support.ts"
 
+const layout = {
+  assetFileNames: "assets/[hash][extname]",
+  chunkFileNames: "chunks/[hash].js",
+  dir: "out",
+  minify: true,
+  sourcemap: true,
+}
+
 /**
  * Builds library, declaration, and command outputs.
  *
@@ -28,33 +36,22 @@ test("builds lib and bin entries", () => {
     "utils/math": resolve(root, "src/utils/math.ts"),
   })
   assert.deepEqual(outputOf(configs[0]), {
-    dir: "out",
+    ...layout,
     entryFileNames: "[name].js",
     format: "esm",
-    minify: true,
-    sourcemap: true,
   })
   assert.deepEqual(outputOf(configs[1]), {
-    dir: "out",
+    ...layout,
     entryFileNames: "[name].cjs",
     format: "cjs",
-    minify: true,
-    sourcemap: true,
   })
   assert.deepEqual(configs[2].input, configs[0].input)
-  assert.deepEqual(outputOf(configs[2]), {
-    dir: "out",
-    format: "esm",
-    minify: true,
-    sourcemap: true,
-  })
+  assert.deepEqual(outputOf(configs[2]), { ...layout, format: "esm" })
   assert.deepEqual(configs[3].input, { cli: resolve(root, "src/cli.ts") })
   assert.deepEqual(outputOf(configs[3]), {
-    dir: "out",
+    ...layout,
     entryFileNames: "[name].js",
     format: "esm",
-    minify: true,
-    sourcemap: true,
   })
 })
 

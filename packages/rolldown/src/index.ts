@@ -9,6 +9,8 @@ import type { PackageJson, RolldownConfig } from "./types.ts"
 export { cleanDir } from "./clean.ts"
 export type { Entry, PackageJson, RolldownConfig } from "./types.ts"
 
+const defaultAssetFileNames = "assets/[hash][extname]"
+const defaultChunkFileNames = "chunks/[hash].js"
 const defaultOutDir = "out"
 
 type SharedConfig = {
@@ -131,6 +133,8 @@ export function defineConfig(config: RolldownConfig): RolldownOptions[] {
     },
     baseOutput: {
       ...config.outputOptions,
+      assetFileNames: config.assetFileNames ?? defaultAssetFileNames,
+      chunkFileNames: config.chunkFileNames ?? defaultChunkFileNames,
       dir: config.outDir ?? defaultOutDir,
       minify: config.minify ?? true,
       sourcemap,
