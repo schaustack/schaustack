@@ -1,7 +1,7 @@
 use globset::GlobSet;
 use serde::Deserialize;
 
-use super::{build_globs, include_or_default};
+use super::{GlobOptions, build_globs, include_or_default};
 use crate::CheckError;
 use crate::comment::Markers;
 
@@ -35,10 +35,10 @@ impl CommentFile {
         }
     }
 
-    pub(super) fn into_rule(self) -> Result<CommentRule, CheckError> {
+    pub(super) fn into_rule(self, globs: GlobOptions) -> Result<CommentRule, CheckError> {
         let include = include_or_default(self.include);
         Ok(CommentRule {
-            include: build_globs(&include)?,
+            include: build_globs(&include, globs)?,
             markers: Markers {
                 lines: self.line,
                 blocks: self.block,

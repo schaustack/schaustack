@@ -76,6 +76,24 @@ An empty `include` list matches every file, so the default needs no include.
 An empty `exclude` list adds no extra excludes for that rule.
 Patterns match paths relative to the scan root and use `literal_separator`,
 so `*` stays inside one path segment and `**` crosses directories.
+Two top-level booleans relax that matching and both default to `true`:
+
+1. `nested` treats every pattern as if it started with `**/`, so `README.md`
+   matches a root or nested file and `*` matches every file.
+2. `case_insensitive` matches paths without regard to letter case.
+3. Both relaxations also apply to `exclude` and `[[comments]]` include patterns.
+
+Set either boolean to `false` for strict, case-sensitive matching.
+
+```toml
+nested = true
+case_insensitive = true
+
+[[config]]
+name = "readme"
+include = ["README.md"]
+count = 500
+```
 
 Node modules, the Rust target directory, `.git`, `out`, and `dist` are always
 skipped. Cargo and pnpm lockfiles are skipped as well, along with other common

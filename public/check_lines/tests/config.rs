@@ -135,6 +135,76 @@ include = ["**/*"]
 }
 
 #[test]
+fn patterns_match_at_any_depth_and_ignore_case_by_default() {
+    let config = r#"
+[[config]]
+name = "readme"
+include = ["readme.md"]
+
+[[config]]
+name = "all"
+include = ["*"]
+"#;
+    let found = report(
+        Some(config),
+        &[
+            ("README.md", "a line\n"),
+            ("docs/Readme.md", "a line\n"),
+            ("src/lib.rs", "fn main() {}\n"),
+        ],
+    );
+    for path in ["README.md", "docs/Readme.md"] {
+        assert_eq!(file(&found, path).rule, "readme");
+    }
+    assert_eq!(file(&found, "src/lib.rs").rule, "all");
+}
+
+#[test]
+fn nested_matching_can_be_disabled() {
+    let config = r#"
+nested = false
+
+[[config]]
+name = "readme"
+include = ["readme.md"]
+
+[[config]]
+name = "all"
+include = ["**/*"]
+"#;
+    let found = report(
+        Some(config),
+        &[("readme.md", "a line\n"), ("docs/readme.md", "a line\n")],
+    );
+    assert_eq!(file(&found, "readme.md").rule, "readme");
+    assert_eq!(file(&found, "docs/readme.md").rule, "all");
+}
+
+#[test]
+fn case_insensitive_matching_can_be_disabled() {
+    let config = r#"
+case_insensitive = false
+
+[[config]]
+name = "readme"
+include = ["readme.md"]
+
+[[config]]
+name = "all"
+include = ["**/*"]
+"#;
+    let found = report(
+        Some(config),
+        &[
+            ("other/readme.md", "a line\n"),
+            ("docs/README.md", "a line\n"),
+        ],
+    );
+    assert_eq!(file(&found, "other/readme.md").rule, "readme");
+    assert_eq!(file(&found, "docs/README.md").rule, "all");
+}
+
+#[test]
 fn default_comment_markers_cover_common_file_types() {
     let config = "title = 10\nordered_list = false\nunordered_list = false\n";
     let found = report(

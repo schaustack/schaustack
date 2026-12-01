@@ -2,13 +2,12 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 
 use crate::CheckError;
 use crate::comment::{self, Markers};
 use comments::{CommentFile, CommentRule, default_comments};
-use rule::{RuleDefaults, RuleFile};
+use rule::{GlobOptions, RuleDefaults, RuleFile, build_globs};
 
 mod comments;
 mod rule;
@@ -60,6 +59,12 @@ struct ConfigFile {
     #[serde(default)]
     exclude: Vec<String>,
 
+    #[serde(default = "default_true", alias = "allow_nested")]
+    nested: bool,
+
+    #[serde(default = "default_true", alias = "ignore_case")]
+    case_insensitive: bool,
+
     #[serde(default, alias = "configs")]
     config: Vec<RuleFile>,
 
@@ -108,6 +113,8 @@ impl Config {
             unordered_list_min: DEFAULT_LIST_MIN,
             unordered_list_max: DEFAULT_LIST_MAX,
             exclude: Vec::new(),
+            nested: true,
+            case_insensitive: true,
             config: Vec::new(),
             comments: Vec::new(),
         }
@@ -144,9 +151,15 @@ impl ConfigFile {
             unordered_list_min,
             unordered_list_max,
             exclude,
+            nested,
+            case_insensitive,
             config,
             comments,
         } = self;
+        let globs = GlobOptions {
+            nested,
+            case_insensitive,
+        };
         let defaults = RuleDefaults {
             width,
             count,
@@ -166,7 +179,7 @@ impl ConfigFile {
         let comments = comments
             .into_iter()
             .chain(default_comments())
-            .map(CommentFile::into_rule)
+            .map(|comment| comment.into_rule(globs))
             .collect::<Result<Vec<_>, _>>()?;
         if config.is_empty() {
             let rule = RuleFile {
@@ -184,7 +197,7 @@ impl ConfigFile {
                 unordered_list_min: None,
                 unordered_list_max: None,
             }
-            .into_rule(&defaults, 0, &exclude)?;
+            .into_rule(&defaults, 0, &exclude, globs)?;
             return Ok(Config {
                 rules: vec![rule],
                 comments,
@@ -192,7 +205,7 @@ impl ConfigFile {
         }
         let mut rules = Vec::with_capacity(config.len());
         for (index, rule) in config.into_iter().enumerate() {
-            rules.push(rule.into_rule(&defaults, index, &exclude)?);
+            rules.push(rule.into_rule(&defaults, index, &exclude, globs)?);
         }
         Ok(Config { rules, comments })
     }
@@ -207,24 +220,6 @@ fn include_or_default(include: Vec<String>) -> Vec<String> {
     } else {
         include
     }
-}
-
-fn build_globs(patterns: &[String]) -> Result<GlobSet, CheckError> {
-    let mut builder = GlobSetBuilder::new();
-    for pattern in patterns {
-        let glob = GlobBuilder::new(pattern)
-            .literal_separator(true)
-            .build()
-            .map_err(|source| CheckError::Glob {
-                pattern: pattern.clone(),
-                source,
-            })?;
-        builder.add(glob);
-    }
-    builder.build().map_err(|source| CheckError::Glob {
-        pattern: patterns.join(", "),
-        source,
-    })
 }
 
 fn default_width() -> usize {

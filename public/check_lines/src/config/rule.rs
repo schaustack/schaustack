@@ -1,15 +1,48 @@
-use globset::GlobSet;
+use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use serde::Deserialize;
 
 use crate::CheckError;
 
-use super::{build_globs, include_or_default};
+use super::include_or_default;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ListCount {
     pub enabled: bool,
     pub min: usize,
     pub max: usize,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) struct GlobOptions {
+    pub(super) nested: bool,
+    pub(super) case_insensitive: bool,
+}
+
+pub(super) fn build_globs(
+    patterns: &[String],
+    options: GlobOptions,
+) -> Result<GlobSet, CheckError> {
+    let mut builder = GlobSetBuilder::new();
+    for pattern in patterns {
+        let pattern = if options.nested && !pattern.starts_with("**") && !pattern.starts_with('/') {
+            format!("**/{pattern}")
+        } else {
+            pattern.to_string()
+        };
+        let glob = GlobBuilder::new(&pattern)
+            .literal_separator(true)
+            .case_insensitive(options.case_insensitive)
+            .build()
+            .map_err(|source| CheckError::Glob {
+                pattern: pattern.clone(),
+                source,
+            })?;
+        builder.add(glob);
+    }
+    builder.build().map_err(|source| CheckError::Glob {
+        pattern: patterns.join(", "),
+        source,
+    })
 }
 
 #[derive(Debug, Deserialize)]
@@ -71,6 +104,7 @@ impl RuleFile {
         defaults: &RuleDefaults,
         index: usize,
         global_exclude: &[String],
+        globs: GlobOptions,
     ) -> Result<Rule, CheckError> {
         let include = include_or_default(self.include);
         let exclude = global_exclude
@@ -94,8 +128,8 @@ impl RuleFile {
                 min: self.unordered_list_min.unwrap_or(defaults.unordered.min),
                 max: self.unordered_list_max.unwrap_or(defaults.unordered.max),
             },
-            include: build_globs(&include)?,
-            exclude: build_globs(&exclude)?,
+            include: build_globs(&include, globs)?,
+            exclude: build_globs(&exclude, globs)?,
         })
     }
 }
